@@ -76,7 +76,7 @@ public sealed partial class MainWindow
         var avviso = Mattoni.Interruttore("Avvisami la mattina in cui inizia", s?.Avviso ?? true, _ => { });
         Finestra(s is null ? "Nuovo step" : "Modifica step", [campo, Col(6, Tx("Obiettivo", 13), combo), Mattoni.Colonne([-1, -1], 12, dal, al), avviso], s is null, () =>
         {
-            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); Dati.Metti(new Step(s?.Id ?? 0, tutti[Math.Max(0, combo.SelectedIndex)].Id, t, dal.Giorno, al.Giorno, s?.Fatto ?? false, avviso.IsOn)); return null;
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); Dati.Metti(new Step(s?.Id ?? 0, tutti[Math.Max(0, combo.SelectedIndex)].Id, t, dal.Giorno, al.Giorno, s?.Fatto ?? false, avviso.IsOn, s?.FattoIl)); return null;
         }, s is null ? null : () => Dati.Togli(s));
     }
 

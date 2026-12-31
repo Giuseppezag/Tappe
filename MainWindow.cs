@@ -68,20 +68,24 @@ public sealed partial class MainWindow : Window
         if (y > 0 && _scroll is { } s) { s.UpdateLayout(); s.ChangeView(null, y, null, true); }
         if (_fuoco != 0 && _linea is { } l) { int id = _fuoco; _fuoco = 0; l.Loaded += (_, _) => l.Fuoco(id); }
     }
-    ScrollViewer Scorre(FrameworkElement x) => _scroll = new ScrollViewer { Content = x, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+    ScrollViewer Scorre(FrameworkElement x) => _scroll = Scorri.Liscio(new ScrollViewer { Content = x, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
 
     /// <summary>Altezza delle schede: 40 invece di 46 (sua versione 1 di «Schede in alto» in Forma, 31/12/2026).</summary>
     const double Alta = 40;
-    /// <summary>Il cerchio dice se lì hai chiuso tutto: oggi, in tutti gli obiettivi, in questo mese.</summary>
+    /// <summary>
+    /// L'avanzamento vero (31/12/2026). Barra: verde, un pezzo per ogni step fatto. Cerchio e scheda aperta: grigi se non c'è niente di
+    /// fatto (o niente da fare), gialli in corso, verdi con la spunta quando è tutto fatto.
+    /// </summary>
     void Schede()
     {
-        var oggi = Dati.Oggi; var primo = new DateOnly(oggi.Year, oggi.Month, 1); var ultimo = primo.AddMonths(1).AddDays(-1); var tutti = Dati.Ora.Step; Step[][] pezzi = [[.. tutti.Where(s => s.Al <= oggi)], tutti, [.. tutti.Where(s => s.Dal <= ultimo && s.Al >= primo)]];
-        _tabs.Children.Clear();
+        (int Fatti, int Tutti)[] conti = [Dati.ContoOggi, Dati.ContoObiettivi, Dati.ContoMese]; string[] vuote = ["oggi niente da fare", "ancora nessuno step", "nessuno step questo mese"]; _tabs.Children.Clear();
         for (int i = 0; i < 3; i++)
         {
-            var v = (Vista)i; bool aperta = v == _vista, fatto = pezzi[i].Length > 0 && pezzi[i].All(s => s.Fatto), corso = pezzi[i].Any(s => !s.Fatto); var f = fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare; var nome = v.ToString();
-            var g = new Grid { Width = 134, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, Mattoni.Cerchio(f), new TextBlock { Text = nome, FontSize = 14, FontWeight = W(aperta ? 600 : 400) }), new Rectangle { Height = 2, RadiusX = 1, RadiusY = 1, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Fill = Mattoni.Tinta(f, B("StudioPickLineBrush")), Opacity = f == Fase.Fare ? .6 : 1 } } };
-            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(12, 0); b.FontSize = 14; AutomationProperties.SetName(b, nome); Strip.Stage(b, aperta, corso, fatto); _tabs.Children.Add(b);
+            var v = (Vista)i; var (fatti, tutti) = conti[i]; bool aperta = v == _vista, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto; var nome = v.ToString(); const double Largo = 134;
+            var barra = new Grid { Height = 2, Width = Largo, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Children = { new Rectangle { RadiusX = 1, RadiusY = 1, Fill = B("StudioPickLineBrush"), Opacity = .6 } } };
+            if (fatti > 0) barra.Children.Add(new Rectangle { RadiusX = 1, RadiusY = 1, Width = Largo * fatti / tutti, HorizontalAlignment = HorizontalAlignment.Left, Fill = Forma.Green });
+            var g = new Grid { Width = Largo, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, Mattoni.Cerchio(fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare), new TextBlock { Text = nome, FontSize = 14, FontWeight = W(aperta ? 600 : 400) }), barra } };
+            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(12, 0); b.FontSize = 14; var conto = tutti == 0 ? vuote[i] : $"{fatti} su {tutti}"; AutomationProperties.SetName(b, $"{nome}, {conto}"); ToolTipService.SetToolTip(b, Dati.Maiuscola(conto)); Strip.Stage(b, aperta, corso, fatto); _tabs.Children.Add(b);
         }
     }
 }

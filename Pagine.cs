@@ -19,7 +19,7 @@ public sealed partial class MainWindow
             b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; AutomationProperties.SetName(b, o.Nome); b.Click += (_, _) => { _scroll = null; Apri(o.Id); }; s.Children.Add(b);
         }
         s.Children.Add(Mattoni.Tasto("Nuovo obiettivo", "StudioButtonStyle", () => FinestraObiettivo(null)).At(b => { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.Margin = new(0, 14, 0, 0); }));
-        return new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 0, 1, 0), Child = new ScrollViewer { Content = s, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        return new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 0, 1, 0), Child = Scorri.Liscio(new ScrollViewer { Content = s, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }) };
     }
 
     FrameworkElement PaginaObiettivo(Obiettivo o)
@@ -52,17 +52,18 @@ public sealed partial class MainWindow
     FrameworkElement PaginaOggi()
     {
         var oggi = Dati.Oggi; var aperti = Dati.InOrdine(Dati.Ora.Step.Where(s => !s.Fatto)).ToArray(); int n = aperti.Count(s => s.Al <= oggi);
-        var corpo = Col(28, Col(4, Tx("Oggi", 22, w: 500), Tx(Dati.ConGiorno(oggi) + ". " + (n == 0 ? "Per oggi non devi chiudere niente." : n == 1 ? "C'è uno step da chiudere." : $"Ci sono {n} step da chiudere."), 14, Forma.Muted))); corpo.MaxWidth = 1120; corpo.Margin = new(32, 28, 32, 48);
+        var corpo = Col(28, Col(4, Tx("Oggi", 22, w: 500), Tx(Dati.ConGiorno(oggi) + ". " + (n == 0 ? Dati.ContoOggi.Tutti > 0 ? "Per oggi hai finito." : "Per oggi non devi chiudere niente." : n == 1 ? "C'è uno step da chiudere." : $"Ci sono {n} step da chiudere."), 14, Forma.Muted))); corpo.MaxWidth = 1120; corpo.Margin = new(32, 28, 32, 48);
         void Gruppo(string nome, IEnumerable<Step> x) { var l = x.ToArray(); if (l.Length > 0) corpo.Children.Add(Col(8, [St(nome, "SectionLabelStyle").At(t => t.Margin = new(0, 0, 0, 4)), .. l.Select(Riga)])); }
         Gruppo("IN RITARDO", aperti.Where(s => s.Al < oggi)); Gruppo("DA FINIRE OGGI", aperti.Where(s => s.Al == oggi)); Gruppo("IN CORSO", aperti.Where(s => s.Dal <= oggi && s.Al > oggi)); Gruppo("INIZIANO NEI PROSSIMI 14 GIORNI", aperti.Where(s => s.Dal > oggi && s.Dal <= oggi.AddDays(14)));
+        Gruppo("FATTI OGGI", Dati.InOrdine(Dati.Ora.Step.Where(s => s.Fatto && Dati.DiOggi(s)))); // restano qui fino a mezzanotte, per riaprirli
         return Scorre(corpo);
     }
     FrameworkElement Riga(Step s)
     {
-        var oggi = Dati.Oggi; int tardi = oggi.DayNumber - s.Al.DayNumber; string info = tardi > 0 ? $"in ritardo di {tardi} g" : tardi == 0 ? "finisce oggi" : s.Dal > oggi ? "inizia " + Dati.Breve(s.Dal) : "fino al " + Dati.Breve(s.Al);
+        var oggi = Dati.Oggi; int tardi = oggi.DayNumber - s.Al.DayNumber; string info = s.Fatto ? "fatto" : tardi > 0 ? $"in ritardo di {tardi} g" : tardi == 0 ? "finisce oggi" : s.Dal > oggi ? "inizia " + Dati.Breve(s.Dal) : "fino al " + Dati.Breve(s.Al);
         var di = Dati.Ora.Obiettivi.First(o => o.Id == s.Obiettivo);
-        var g = Mattoni.Colonne([34, -1, 220, 160, 0], 16, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 15, 600, Forma.Text, () => FinestraStep(s)), Col(6, Tx(di.Nome, 12, Forma.Muted).At(t => t.TextTrimming = TextTrimming.CharacterEllipsis), Mattoni.Trattini(Dati.Di(di.Id), 220)).At(c => c.VerticalAlignment = VerticalAlignment.Center), Mono(info, 13, tardi > 0 ? B("StudioDangerInkBrush") : null),
-            Strip.Of([Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s))]));
+        var g = Mattoni.Colonne([34, -1, 220, 160, 241], 16, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 15, 600, s.Fatto ? Forma.Muted : Forma.Text, () => FinestraStep(s)), Col(6, Tx(di.Nome, 12, Forma.Muted).At(t => t.TextTrimming = TextTrimming.CharacterEllipsis), Mattoni.Trattini(Dati.Di(di.Id), 220)).At(c => c.VerticalAlignment = VerticalAlignment.Center), Mono(info, 13, tardi > 0 && !s.Fatto ? B("StudioDangerInkBrush") : null),
+            Strip.Of(s.Fatto ? [Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(Dati.Segna(s, false)))] : [Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s))]).At(t => t.HorizontalAlignment = HorizontalAlignment.Right));
         var b = Box(g, Forma.Surface, 12, T(16, 8)); b.MinHeight = 67; return b;
     }
 

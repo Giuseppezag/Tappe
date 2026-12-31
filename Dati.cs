@@ -3,7 +3,8 @@ namespace TappeApp;
 
 /// <param name="Inizio">Il giorno in cui è stato scritto: da lì parte la sua fascia nel calendario.</param>
 sealed record Obiettivo(int Id, string Nome, DateOnly Fine, DateOnly? Inizio = null);
-sealed record Step(int Id, int Obiettivo, string Nome, DateOnly Dal, DateOnly Al, bool Fatto, bool Avviso);
+/// <param name="FattoIl">Il giorno in cui è stato segnato fatto: serve a contare i ritardi chiusi oggi.</param>
+sealed record Step(int Id, int Obiettivo, string Nome, DateOnly Dal, DateOnly Al, bool Fatto, bool Avviso, DateOnly? FattoIl = null);
 sealed record Tutto(Obiettivo[] Obiettivi, Step[] Step) { public static readonly Tutto Vuoto = new([], []); }
 sealed record Impostazioni(bool Avvio = true, bool Mattino = true, bool Dopo = false, bool Mesi = false, int Aperto = 0);
 enum Fase { Fare, Corso, Fatto, Ritardo }
@@ -32,7 +33,7 @@ static class Dati
         get
         {
 #if !FINESTRE
-            if (Environment.GetEnvironmentVariable("TAPPE_OGGI") is { Length: > 0 } d) return DateOnly.Parse(d, System.Globalization.CultureInfo.InvariantCulture);
+            if (Environment.GetEnvironmentVariable("TAPPE_OGGI") is { Length: > 0 } d) return DateOnly.Parse(d[0] == '/' ? System.IO.File.ReadAllText(d).Trim() : d, System.Globalization.CultureInfo.InvariantCulture);
 #endif
             return DateOnly.FromDateTime(DateTime.Now);
         }
@@ -106,6 +107,20 @@ static class Dati
     // ───────── Leggere il tempo ─────────
 
     public static Fase Fase(Step s) => s.Fatto ? TappeApp.Fase.Fatto : s.Al < Oggi ? TappeApp.Fase.Ritardo : s.Dal <= Oggi ? TappeApp.Fase.Corso : TappeApp.Fase.Fare;
+    public static Step Segna(Step s, bool fatto) => s with { Fatto = fatto, FattoIl = fatto ? Oggi : null };
+
+    // ───────── Quanto manca: i conti delle schede in alto (regole di Giuseppe, 31/12/2026) ─────────
+
+    /// <summary>Le attività di oggi: gli step da finire oggi e quelli in ritardo. Un ritardo chiuso oggi resta contato fino a mezzanotte.</summary>
+    public static bool DiOggi(Step s) => s.Al == Oggi || s.Al < Oggi && (!s.Fatto || s.FattoIl == Oggi);
+    /// <summary>Attivo finché la sua data non è passata o ha ancora step aperti.</summary>
+    static bool Attivo(Obiettivo o) => o.Fine >= Oggi || Ora.Step.Any(s => s.Obiettivo == o.Id && !s.Fatto);
+    static bool DelMese(Step s) { var primo = new DateOnly(Oggi.Year, Oggi.Month, 1); return s.Dal < primo.AddMonths(1) && s.Al >= primo; }
+    static (int Fatti, int Tutti) Conta(IEnumerable<Step> x) { var l = x.ToArray(); return (l.Count(s => s.Fatto), l.Length); }
+    public static (int Fatti, int Tutti) ContoOggi => Conta(Ora.Step.Where(DiOggi));
+    public static (int Fatti, int Tutti) ContoObiettivi { get { var attivi = Ora.Obiettivi.Where(Attivo).Select(o => o.Id).ToHashSet(); return Conta(Ora.Step.Where(s => attivi.Contains(s.Obiettivo))); } }
+    public static (int Fatti, int Tutti) ContoMese => Conta(Ora.Step.Where(DelMese));
+
     public static IEnumerable<Step> InOrdine(IEnumerable<Step> s) => s.OrderBy(x => x.Dal).ThenBy(x => x.Al).ThenBy(x => x.Id);
     /// <summary>Da quando a quando va un obiettivo: dal giorno in cui è nato (o dal primo step, se viene prima) alla sua data.</summary>
     public static (DateOnly Dal, DateOnly Al) Arco(Obiettivo o) { var da = Di(o.Id).Select(s => s.Dal).Append(o.Inizio ?? Oggi).Min(); return (da > o.Fine ? o.Fine : da, o.Fine); }
