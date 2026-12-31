@@ -1,7 +1,8 @@
 using System.Text.Json;
 namespace TappeApp;
 
-sealed record Obiettivo(int Id, string Nome, DateOnly Fine);
+/// <param name="Inizio">Il giorno in cui è stato scritto: da lì parte la sua fascia nel calendario.</param>
+sealed record Obiettivo(int Id, string Nome, DateOnly Fine, DateOnly? Inizio = null);
 sealed record Step(int Id, int Obiettivo, string Nome, DateOnly Dal, DateOnly Al, bool Fatto, bool Avviso);
 sealed record Tutto(Obiettivo[] Obiettivi, Step[] Step) { public static readonly Tutto Vuoto = new([], []); }
 sealed record Impostazioni(bool Avvio = true, bool Mattino = true, bool Dopo = false, bool Mesi = false, int Aperto = 0);
@@ -42,7 +43,7 @@ static class Dati
     /// <summary>Null se è andata bene, altrimenti cosa dire a Giuseppe.</summary>
     public static string? Leggi()
     {
-        LeggiScelte(); if (Prova(File) is { } t) { Ora = t; return null; }
+        LeggiScelte(); if (Prova(File) is { } t) { Ora = t; if (t.Obiettivi.Any(o => o.Inizio is null)) { Ora = t with { Obiettivi = [.. t.Obiettivi.Select(o => o.Inizio is null ? o with { Inizio = Oggi } : o)] }; Salva(); } return null; } // la 1.0.1 non salvava l'inizio
         bool cera = System.IO.File.Exists(File); if (!cera && !System.IO.File.Exists(File + ".bak")) return null; // prima volta
         if (cera) try { System.IO.File.Move(File, Path.Combine(App.DataDir, $"dati rovinati {DateTime.Now:yyyy-MM-dd HH.mm.ss}.json")); } catch (Exception e) { App.Log("Dati rovinati: " + e.Message); }
         if (Prova(File + ".bak") is { } b) { Ora = b; Salva(); return "Il file con i tuoi obiettivi era rovinato. Ho rimesso la versione salvata subito prima: controlla l'ultima modifica."; }
@@ -81,7 +82,7 @@ static class Dati
 
     static int Nuovo(IEnumerable<int> usati) => usati.DefaultIfEmpty(0).Max() + 1;
     /// <summary>Aggiunge (Id 0) o sostituisce. Restituisce l'Id.</summary>
-    public static int Metti(Obiettivo o) { bool nuovo = o.Id == 0; if (nuovo) o = o with { Id = Nuovo(Ora.Obiettivi.Select(x => x.Id)) }; Cambia(Ora with { Obiettivi = nuovo ? [.. Ora.Obiettivi, o] : [.. Ora.Obiettivi.Select(x => x.Id == o.Id ? o : x)] }); return o.Id; }
+    public static int Metti(Obiettivo o) { bool nuovo = o.Id == 0; if (nuovo) o = o with { Id = Nuovo(Ora.Obiettivi.Select(x => x.Id)), Inizio = Oggi }; Cambia(Ora with { Obiettivi = nuovo ? [.. Ora.Obiettivi, o] : [.. Ora.Obiettivi.Select(x => x.Id == o.Id ? o : x)] }); return o.Id; }
     public static void Metti(Step s) { bool nuovo = s.Id == 0; if (nuovo) s = s with { Id = Nuovo(Ora.Step.Select(x => x.Id)) }; Cambia(Ora with { Step = nuovo ? [.. Ora.Step, s] : [.. Ora.Step.Select(x => x.Id == s.Id ? s : x)] }); }
     public static void Togli(Step s) => Cambia(Ora with { Step = [.. Ora.Step.Where(x => x.Id != s.Id)] });
     public static void Togli(Obiettivo o) => Cambia(new([.. Ora.Obiettivi.Where(x => x.Id != o.Id)], [.. Ora.Step.Where(x => x.Obiettivo != o.Id)]));
@@ -106,6 +107,8 @@ static class Dati
 
     public static Fase Fase(Step s) => s.Fatto ? TappeApp.Fase.Fatto : s.Al < Oggi ? TappeApp.Fase.Ritardo : s.Dal <= Oggi ? TappeApp.Fase.Corso : TappeApp.Fase.Fare;
     public static IEnumerable<Step> InOrdine(IEnumerable<Step> s) => s.OrderBy(x => x.Dal).ThenBy(x => x.Al).ThenBy(x => x.Id);
+    /// <summary>Da quando a quando va un obiettivo: dal giorno in cui è nato (o dal primo step, se viene prima) alla sua data.</summary>
+    public static (DateOnly Dal, DateOnly Al) Arco(Obiettivo o) { var da = Di(o.Id).Select(s => s.Dal).Append(o.Inizio ?? Oggi).Min(); return (da > o.Fine ? o.Fine : da, o.Fine); }
     public static Step[] Di(int obiettivo) => [.. InOrdine(Ora.Step.Where(s => s.Obiettivo == obiettivo))];
 
     public static readonly string[] Mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];

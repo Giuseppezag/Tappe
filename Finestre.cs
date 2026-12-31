@@ -61,7 +61,7 @@ public sealed partial class MainWindow
         var (campo, nome) = CampoNome(o?.Nome ?? ""); var fine = new CampoGiorno("Da finire entro", o?.Fine ?? Dati.Oggi.AddMonths(2)); int n = o is null ? 0 : Dati.Di(o.Id).Length;
         Finestra(o is null ? "Nuovo obiettivo" : "Modifica obiettivo", [campo, fine], o is null, () =>
         {
-            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); _vista = Vista.Obiettivi; int id = Dati.Metti(new Obiettivo(o?.Id ?? 0, t, fine.Giorno)); Apri(id); return null;
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); _vista = Vista.Obiettivi; int id = Dati.Metti(o is null ? new Obiettivo(0, t, fine.Giorno) : o with { Nome = t, Fine = fine.Giorno }); Apri(id); return null;
         }, o is null ? null : () => Dati.Togli(o), n == 0 ? null : n == 1 ? "Si elimina anche il suo step." : $"Si eliminano anche i suoi {n} step.");
     }
 

@@ -68,10 +68,12 @@ public sealed partial class MainWindow
 
     // ───────── Calendario ─────────
 
+    bool _mostraOggi;
     FrameworkElement PaginaCalendario()
     {
+        Grid? questa = null; bool mostra = _mostraOggi; _mostraOggi = false;
         var oggi = Dati.Oggi; var ultimo = _mese.AddMonths(1).AddDays(-1); void Mese(DateOnly m) { _mese = m; Ridisegna(); }
-        var testa = Sides(Tx(Dati.Maiuscola($"{Dati.Mesi[_mese.Month - 1]} {_mese.Year}"), 22, w: 500), Strip.Of([Mattoni.Voce("", "\uE76B", "Mese prima", () => Mese(_mese.AddMonths(-1))), Mattoni.Voce("Oggi", "", "Torna a oggi", () => Mese(new(oggi.Year, oggi.Month, 1))), Mattoni.Voce("", "\uE76C", "Mese dopo", () => Mese(_mese.AddMonths(1)))]));
+        var testa = Sides(Tx(Dati.Maiuscola($"{Dati.Mesi[_mese.Month - 1]} {_mese.Year}"), 22, w: 500), Strip.Of([Mattoni.Voce("", "\uE76B", "Mese prima", () => Mese(_mese.AddMonths(-1))), Mattoni.Voce("Oggi", "", "Torna a oggi", () => { _mostraOggi = true; Mese(new(oggi.Year, oggi.Month, 1)); }), Mattoni.Voce("", "\uE76C", "Mese dopo", () => Mese(_mese.AddMonths(1)))]));
         Grid Sette() { var g = new Grid(); for (int i = 0; i < 7; i++) g.ColumnDefinitions.Add(new()); return g; }
         void In(Grid g, FrameworkElement x, int col, int span = 1) { Grid.SetColumn(x, col); Grid.SetColumnSpan(x, span); g.Children.Add(x); }
         var nomi = Sette(); nomi.Padding = T(0, 14); for (int i = 0; i < 7; i++) In(nomi, St(new[] { "LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM" }[i], "SectionLabelStyle").At(t => t.Margin = new(12, 0, 0, 0)), i); var foglio = Col(0, nomi);
@@ -83,15 +85,39 @@ public sealed partial class MainWindow
                 var d = w.AddDays(i); bool ora = d == oggi; var n = new Border { MinWidth = 24, Height = 24, CornerRadius = new(12), Background = ora ? Forma.Orange : Forma.Transparent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new(5, 8, 0, 0), Child = Mono(d.Day.ToString(), 12, ora ? B("StudioOnAccentBrush") : d.Month == _mese.Month ? Forma.Text : B("StudioGrayBrush")).At(t => t.HorizontalAlignment = HorizontalAlignment.Center) };
                 In(g, new Border { BorderBrush = Forma.Line, BorderThickness = new(i == 0 ? 0 : 1, 0, 0, 0), Child = n }, i);
             }
-            foreach (var s in Dati.InOrdine(Dati.Ora.Step.Where(s => s.Dal <= fine && s.Al >= w)))
+            // un gruppo per obiettivo: la sua fascia fino al traguardo e sotto i suoi step
+            double y = 38;
+            foreach (var o in Dati.Ora.Obiettivi)
             {
-                var a = s.Dal > w ? s.Dal : w; var z = s.Al < fine ? s.Al : fine; int riga = file.FindIndex(x => x < a); if (riga < 0) { riga = file.Count; file.Add(z); } else file[riga] = z;
-                var (fondo, bordo, scritta) = Mattoni.Blocco(Dati.Fase(s)); var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = s.Nome, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis }, Height = 24, MinHeight = 0, MinWidth = 0, Padding = T(8, 0), CornerRadius = new(9), Background = fondo, BorderBrush = bordo, BorderThickness = T(1), Foreground = scritta, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new(5, 38 + riga * 28, 4, 0) };
-                var di = Dati.Ora.Obiettivi.First(o => o.Id == s.Obiettivo).Nome; ToolTipService.SetToolTip(b, $"{s.Nome} · {di}"); AutomationProperties.SetName(b, $"{s.Nome}, {di}, {Dati.Dal_Al(s)}"); b.Click += (_, _) => FinestraStep(s); In(g, b, a.DayNumber - w.DayNumber, z.DayNumber - a.DayNumber + 1);
+                var arco = Dati.Arco(o); bool fascia = arco.Dal <= fine && arco.Al >= w; var suoi = Dati.Di(o.Id).Where(s => s.Dal <= fine && s.Al >= w).ToArray(); if (!fascia && suoi.Length == 0) continue; if (y > 38) y += 8;
+                if (fascia) { Pezzo(Fascia(o, arco.Al <= fine), arco.Dal, arco.Al, y); y += 28; }
+                file.Clear();
+                foreach (var s in suoi)
+                {
+                    var a = s.Dal > w ? s.Dal : w; var z = s.Al < fine ? s.Al : fine; int riga = file.FindIndex(x => x < a); if (riga < 0) { riga = file.Count; file.Add(z); } else file[riga] = z;
+                    var (fondo, bordo, scritta) = Mattoni.Blocco(Dati.Fase(s)); var b = Evento(new TextBlock { Text = s.Nome, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis }, fondo, bordo, scritta, $"{s.Nome} · {o.Nome}", () => FinestraStep(s)); Pezzo(b, s.Dal, s.Al, y + riga * 28);
+                }
+                y += file.Count * 28;
             }
-            g.Height = Math.Max(116, 46 + file.Count * 28); foglio.Children.Add(g);
+            void Pezzo(FrameworkElement x, DateOnly dal, DateOnly al, double alto) { var a = dal > w ? dal : w; var z = al < fine ? al : fine; x.Margin = new(5, alto, 4, 0); In(g, x, a.DayNumber - w.DayNumber, z.DayNumber - a.DayNumber + 1); }
+            g.Height = Math.Max(116, y + 8); foglio.Children.Add(g); if (oggi >= w && oggi <= fine) questa = g;
         }
-        var corpo = Col(20, testa, Box(foglio, Forma.Surface, 16, T(0))); corpo.Padding = new(32, 28, 32, 48); return Scorre(corpo);
+        var corpo = Col(20, testa, Box(foglio, Forma.Surface, 16, T(0))); corpo.Padding = new(32, 28, 32, 48); var pagina = Scorre(corpo);
+        if (mostra && questa is { } q) pagina.Loaded += (_, _) => { double su = q.TransformToVisual(corpo).TransformPoint(new(0, 0)).Y; if (su + q.ActualHeight > pagina.ViewportHeight) pagina.ChangeView(null, su - 60, null, true); }; // la settimana di oggi sempre in vista
+        return pagina;
+    }
+
+    static Button Evento(FrameworkElement dentro, Brush fondo, Brush bordo, Brush scritta, string nome, Action go)
+    {
+        var b = new Button { Style = S("FlatButtonStyle"), Content = dentro, Height = 24, MinHeight = 0, MinWidth = 0, Padding = T(8, 0), CornerRadius = new(9), Background = fondo, BorderBrush = bordo, BorderThickness = T(1), Foreground = scritta, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top };
+        ToolTipService.SetToolTip(b, nome); AutomationProperties.SetName(b, nome); b.Click += (_, _) => go(); return b;
+    }
+    /// <summary>La fascia di un obiettivo: nera come le strisce, col pallino dello stato. Il giorno del traguardo ha la bandierina.</summary>
+    Button Fascia(Obiettivo o, bool traguardo)
+    {
+        var stato = StatoDi(o); if (stato != Fase.Fatto && o.Fine < Dati.Oggi) stato = Fase.Ritardo;
+        var nome = Mattoni.Colonne([7, -1], 8, Dot(7, Mattoni.Tinta(stato, Forma.LineStrong)), new TextBlock { Text = o.Nome, FontSize = 12, FontWeight = W(600), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        return Evento(traguardo ? Sides(nome, Ic("\uE7C1", 12, Forma.Orange), 8) : nome, B("StudioPickBoxBrush"), B("StudioWindowEdgeBrush"), Forma.Text, $"{o.Nome}, da finire entro {Dati.Entro(o.Fine)}", () => { _vista = Vista.Obiettivi; _scroll = null; Apri(o.Id); });
     }
 
     // ───────── Impostazioni ─────────
