@@ -70,6 +70,8 @@ public sealed partial class MainWindow : Window
     }
     ScrollViewer Scorre(FrameworkElement x) => _scroll = new ScrollViewer { Content = x, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
 
+    /// <summary>Altezza delle schede: 40 invece di 46 (sua versione 1 di «Schede in alto» in Forma, 31/12/2026).</summary>
+    const double Alta = 40;
     /// <summary>Il cerchio dice se lì hai chiuso tutto: oggi, in tutti gli obiettivi, in questo mese.</summary>
     void Schede()
     {
@@ -78,8 +80,8 @@ public sealed partial class MainWindow : Window
         for (int i = 0; i < 3; i++)
         {
             var v = (Vista)i; bool aperta = v == _vista, fatto = pezzi[i].Length > 0 && pezzi[i].All(s => s.Fatto), corso = pezzi[i].Any(s => !s.Fatto); var f = fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare; var nome = v.ToString();
-            var g = new Grid { Width = 134, Height = 46, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, Mattoni.Cerchio(f), new TextBlock { Text = nome, FontSize = 14, FontWeight = W(aperta ? 600 : 400) }), new Rectangle { Height = 2, RadiusX = 1, RadiusY = 1, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Fill = Mattoni.Tinta(f, B("StudioPickLineBrush")), Opacity = f == Fase.Fare ? .6 : 1 } } };
-            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = 46; b.Padding = T(12, 0); b.FontSize = 14; AutomationProperties.SetName(b, nome); Strip.Stage(b, aperta, corso, fatto); _tabs.Children.Add(b);
+            var g = new Grid { Width = 134, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, Mattoni.Cerchio(f), new TextBlock { Text = nome, FontSize = 14, FontWeight = W(aperta ? 600 : 400) }), new Rectangle { Height = 2, RadiusX = 1, RadiusY = 1, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Fill = Mattoni.Tinta(f, B("StudioPickLineBrush")), Opacity = f == Fase.Fare ? .6 : 1 } } };
+            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(12, 0); b.FontSize = 14; AutomationProperties.SetName(b, nome); Strip.Stage(b, aperta, corso, fatto); _tabs.Children.Add(b);
         }
     }
 }

@@ -8,6 +8,7 @@ App Windows di Giuseppe: macro obiettivi divisi in step fissati nel tempo. Fatta
 - `Installa.cs`, `Aggiorna.cs`: come in Forma. Aggiornamenti da `IPForma\TAPPE\PROGRAMMAZIONE\Aggiornamento\Tappe-update-1.0.N.exe`.
 
 ## Scelte di Giuseppe (31/12/2026)
+- Schede in alto alte 40 (versione sua in Forma).
 - Voci di lato: pallino con lo stato e numero. Pagina vuota: titolo a puntini. Nome «Tappe» «per ora va bene».
 
 ## Compilare (.NET 10, anche senza Windows)
