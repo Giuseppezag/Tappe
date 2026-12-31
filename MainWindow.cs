@@ -4,7 +4,7 @@ namespace TappeApp;
 public sealed partial class MainWindow : Window
 {
     enum Vista { Oggi, Obiettivi, Calendario, Impostazioni }
-    readonly Grid _root, _bar; readonly Strip _tabs = new(), _keys; readonly FrameworkElement _tools; readonly ContentControl _page = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, IsTabStop = false };
+    readonly Grid _root, _bar; readonly Strip _tabs = new(), _keys; readonly FrameworkElement _tools; readonly Grid _page = new();
     Vista _vista = Vista.Obiettivi; ScrollViewer? _scroll; DateOnly _giorno = Dati.Oggi, _mese, _da; int _fuoco;
     /// <summary>L'obiettivo aperto: l'ultimo guardato, o il primo.</summary>
     Obiettivo? Aperto => Dati.Ora.Obiettivi.FirstOrDefault(o => o.Id == Dati.Scelte.Aperto) ?? Dati.Ora.Obiettivi.FirstOrDefault();
@@ -17,7 +17,7 @@ public sealed partial class MainWindow : Window
         _tools = Row(8, Icona("\uE895", "Aggiorna ora", async () => { if (Aggiorna.Force() is { } why) await Dico("Aggiorna ora", why); }), Icona("\uE713", "Impostazioni", () => Vai(Vista.Impostazioni))); _keys = TastiFinestra.Make(this);
         var right = Row(12, _tools, _keys); right.HorizontalAlignment = HorizontalAlignment.Right; right.VerticalAlignment = VerticalAlignment.Center; _tabs.HorizontalAlignment = HorizontalAlignment.Center;
         _bar = new Grid { BorderBrush = Forma.Line, BorderThickness = new(0, 0, 0, 1), Children = { Row(8, Img("segno", 26), Tx("TAPPE", 22, w: 700, f: Forma.Dot), Dot(7, Forma.Orange)), _tabs, right } }; _root.Children.Add(_bar); Grid.SetRow(_page, 1); _root.Children.Add(_page);
-        Content = _root; Dati.Cambiato += Ridisegna; Dati.Problema += t => _ = Dico("Non ho salvato", t); Ridisegna(); Aggiorna.Start(); Tasti(); Unite();
+        Content = _root; CreaSchede(); Dati.Cambiato += Ridisegna; Dati.Problema += t => _ = Dico("Non ho salvato", t); Ridisegna(); Aggiorna.Start(); Tasti(); Unite();
         if (problema is not null) _root.Loaded += (_, _) => _ = Dico("I tuoi obiettivi", problema);
         var minuto = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; minuto.Tick += (_, _) => { if (!Dati.Scelte.Avvio) Avvisi.Controlla(); if (Dati.Oggi != _giorno && _velo is null) { _giorno = Dati.Oggi; Inizio(); Ridisegna(); } }; minuto.Start(); // a mezzanotte cambia «oggi»
         Avvisi.Avvio(Dati.Scelte.Avvio); try { if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter pr) { pr.Maximize(); pr.PreferredMinimumWidth = 1100; pr.PreferredMinimumHeight = 640; } } catch (Exception e) { App.Log("Finestra: " + e.Message); }
@@ -64,9 +64,26 @@ public sealed partial class MainWindow : Window
     void Ridisegna() { Schede(); Pagina(_scroll?.VerticalOffset ?? 0); }
     void Pagina(double y)
     {
-        _linea = null; _page.Content = _vista switch { Vista.Oggi when Aperto is not null => PaginaOggi(), Vista.Calendario => PaginaCalendario(), Vista.Impostazioni => PaginaImpostazioni(), _ when Aperto is { } o => PaginaObiettivo(o), _ => PaginaVuota() };
+        _linea = null; Mostra(_vista switch { Vista.Oggi when Aperto is not null => PaginaOggi(), Vista.Calendario => PaginaCalendario(), Vista.Impostazioni => PaginaImpostazioni(), _ when Aperto is { } o => PaginaObiettivo(o), _ => PaginaVuota() });
         if (y > 0 && _scroll is { } s) { s.UpdateLayout(); s.ChangeView(null, y, null, true); }
         if (_fuoco != 0 && _linea is { } l) { int id = _fuoco; _fuoco = 0; l.Loaded += (_, _) => l.Fuoco(id); }
+    }
+
+    FrameworkElement? _inVista, _pronta; int _attesa;
+    /// <summary>
+    /// Cambia pagina senza lampo. Il motore ci mette qualche fotogramma a disegnare una pagina nuova: intanto resta quella di prima,
+    /// e si scambiano in un colpo solo quando la nuova è disegnata, già al suo punto di scorrimento.
+    /// </summary>
+    void Mostra(FrameworkElement nuova)
+    {
+        if (_pronta is not null) { _page.Children.Remove(_pronta); _pronta = null; CompositionTarget.Rendering -= Scambia; }
+        if (_inVista is null) { _inVista = nuova; _page.Children.Add(nuova); return; }
+        _inVista.IsHitTestVisible = false; nuova.Opacity = 0; _pronta = nuova; _attesa = 0; _page.Children.Add(nuova); CompositionTarget.Rendering += Scambia;
+    }
+    void Scambia(object? sender, object e)
+    {
+        if (_pronta is not { } nuova) { CompositionTarget.Rendering -= Scambia; return; } if (!nuova.IsLoaded || ++_attesa < 3) return;
+        CompositionTarget.Rendering -= Scambia; var prima = _inVista; _inVista = nuova; _pronta = null; nuova.Opacity = 1; if (prima is not null) _page.Children.Remove(prima);
     }
     ScrollViewer Scorre(FrameworkElement x) => _scroll = Scorri.Liscio(new ScrollViewer { Content = x, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
 
@@ -78,14 +95,26 @@ public sealed partial class MainWindow : Window
     /// </summary>
     void Schede()
     {
-        (int Fatti, int Tutti)[] conti = [Dati.ContoOggi, Dati.ContoObiettivi, Dati.ContoMese]; string[] vuote = ["oggi niente da fare", "ancora nessuno step", "nessuno step questo mese"]; _tabs.Children.Clear();
+        (int Fatti, int Tutti)[] conti = [Dati.ContoOggi, Dati.ContoObiettivi, Dati.ContoMese]; string[] vuote = ["oggi niente da fare", "ancora nessuno step", "nessuno step questo mese"];
         for (int i = 0; i < 3; i++)
         {
-            var v = (Vista)i; var (fatti, tutti) = conti[i]; bool aperta = v == _vista, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto; var nome = v.ToString(); const double Largo = 134;
-            var barra = new Grid { Height = 2, Width = Largo, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Children = { new Rectangle { RadiusX = 1, RadiusY = 1, Fill = B("StudioPickLineBrush"), Opacity = .6 } } };
-            if (fatti > 0) barra.Children.Add(new Rectangle { RadiusX = 1, RadiusY = 1, Width = Largo * fatti / tutti, HorizontalAlignment = HorizontalAlignment.Left, Fill = Forma.Green });
-            var g = new Grid { Width = Largo, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, Mattoni.Cerchio(fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare), new TextBlock { Text = nome, FontSize = 14, FontWeight = W(aperta ? 600 : 400) }), barra } };
-            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(12, 0); b.FontSize = 14; var conto = tutti == 0 ? vuote[i] : $"{fatti} su {tutti}"; AutomationProperties.SetName(b, $"{nome}, {conto}"); ToolTipService.SetToolTip(b, Dati.Maiuscola(conto)); Strip.Stage(b, aperta, corso, fatto); _tabs.Children.Add(b);
+            var (b, cerchi, testo, barra) = _schede[i]; var (fatti, tutti) = conti[i]; bool aperta = (Vista)i == _vista, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto;
+            var f = fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare; foreach (var (fase, c) in cerchi) c.Visibility = fase == f ? Visibility.Visible : Visibility.Collapsed;
+            testo.FontWeight = W(aperta ? 600 : 400); barra.Width = tutti == 0 ? 0 : Largo * fatti / tutti; Strip.Stage(b, aperta, corso, fatto);
+            var conto = tutti == 0 ? vuote[i] : $"{fatti} su {tutti}"; AutomationProperties.SetName(b, $"{(Vista)i}, {conto}"); ToolTipService.SetToolTip(b, Dati.Maiuscola(conto));
+        }
+    }
+    const double Largo = 134; readonly (Button Tasto, Dictionary<Fase, Grid> Cerchi, TextBlock Nome, Rectangle Barra)[] _schede = new (Button, Dictionary<Fase, Grid>, TextBlock, Rectangle)[3];
+    /// <summary>Si fanno una volta sola e poi cambiano aspetto: rifarle a ogni clic le faceva lampeggiare.</summary>
+    void CreaSchede()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            var v = (Vista)i; var cerchi = new[] { Fase.Fare, Fase.Corso, Fase.Fatto }.ToDictionary(f => f, Mattoni.Cerchio); var cerchio = new Grid(); foreach (var c in cerchi.Values) cerchio.Children.Add(c);
+            var nome = new TextBlock { Text = v.ToString(), FontSize = 14 }; var verde = new Rectangle { RadiusX = 1, RadiusY = 1, Width = 0, HorizontalAlignment = HorizontalAlignment.Left, Fill = Forma.Green };
+            var barra = new Grid { Height = 2, Width = Largo, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Children = { new Rectangle { RadiusX = 1, RadiusY = 1, Fill = B("StudioPickLineBrush"), Opacity = .6 }, verde } };
+            var g = new Grid { Width = Largo, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, cerchio, nome), barra } };
+            var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(12, 0); b.FontSize = 14; _tabs.Children.Add(b); _schede[i] = (b, cerchi, nome, verde);
         }
     }
 }

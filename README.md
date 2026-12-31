@@ -14,6 +14,7 @@ App Windows di Giuseppe: macro obiettivi divisi in step fissati nel tempo. Fatta
 - Calendario: una fascia per ogni obiettivo, dal giorno in cui e' nato alla sua data (bandierina), sopra i suoi step.
 - Schede in alto: numero, cerchio e barra con l'avanzamento vero. Regole nei conti di `Dati.cs` (`ContoOggi`, `ContoObiettivi`, `ContoMese`). Oggi = step che finiscono oggi e ritardi, non quelli lunghi in corso.
 - «I tuoi obiettivi» ha a destra quanti sono.
+- Mai svuotare e rifare cio' che e' a schermo: lampeggia. Le pagine passano da `Mostra` (scambio a pagina disegnata), le schede cambiano aspetto sul posto.
 - `Scorri.cs`: lo scorrimento di Forma, copiato cosi' com'e'.
 
 ## Compilare (.NET 10, anche senza Windows)
