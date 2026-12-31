@@ -11,7 +11,19 @@ public partial class App : Application
         RequestedTheme = ApplicationTheme.Dark; InitializeComponent();
         UnhandledException += (_, e) => { Log("Errore: " + e.Exception); e.Handled = true; };
     }
-    protected override void OnLaunched(LaunchActivatedEventArgs args) { try { Window = new MainWindow(); Window.Activate(); Log($"Aperta, versione {Aggiorna.Now}"); } catch (Exception e) { Log("Finestra: " + e); throw; } }
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try
+        {
+#if FINESTRE
+            Resources = Stili.Leggi();
+#endif
+            Window = new MainWindow(); Window.Activate(); Log($"Aperta, versione {Aggiorna.Now}"); Pronta();
+        }
+        catch (Exception e) { Log("Finestra: " + e); throw; }
+    }
+    /// <summary>L'installatore aspetta questo segno: se non arriva rimette la versione di prima.</summary>
+    static async void Pronta() { await Task.Delay(1500); try { Directory.CreateDirectory(DataDir); File.WriteAllText(Path.Combine(DataDir, "pronta.txt"), Aggiorna.Now.ToString()); } catch { } }
     public static void Log(string text)
     {
         try { var d = Directory.Exists(Cartella.Home) ? Path.Combine(Cartella.Home, "PROGRAMMAZIONE") : DataDir; Directory.CreateDirectory(d); File.AppendAllText(Path.Combine(d, "registro.txt"), $"{DateTime.Now:dd/MM HH:mm:ss} {text}\n"); } catch { }

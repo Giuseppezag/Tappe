@@ -17,7 +17,7 @@ sealed class CampoGiorno : StackPanel
     void Disegna()
     {
         _mese.Children.Clear(); void Vai(int n) { _vista = _vista.AddMonths(n); Disegna(); }
-        _mese.Children.Add(Sides(Tx(Dati.Maiuscola($"{Dati.Mesi[_vista.Month - 1]} {_vista.Year}"), 14, w: 600), Strip.Of([Mattoni.Voce("", "\uE76B", "Mese prima", () => Vai(-1)), Mattoni.Voce("", "\uE76C", "Mese dopo", () => Vai(1))])));
+        _mese.Children.Add(Sides(Tx(Dati.Maiuscola($"{Dati.Mesi[_vista.Month - 1]} {_vista.Year}"), 14, w: 600), Mattoni.Uniti([Mattoni.Voce("", "\uE76B", "Mese prima", () => Vai(-1)), Mattoni.Voce("", "\uE76C", "Mese dopo", () => Vai(1))])));
         var g = new Grid(); for (int i = 0; i < 7; i++) { g.ColumnDefinitions.Add(new() { Width = new(36) }); g.RowDefinitions.Add(new() { Height = new(i == 0 ? 24 : 34) }); var t = Mono("LMMGVSD"[i].ToString(), 11).At(x => x.HorizontalAlignment = HorizontalAlignment.Center); Grid.SetColumn(t, i); g.Children.Add(t); }
         var primo = Dati.Lunedi(_vista);
         for (int i = 0; i < 42; i++)
@@ -45,16 +45,16 @@ public sealed partial class MainWindow
         if (elimina is not null)
         {
             bool sicuro = false; var del = K("Elimina", "DeleteButtonStyle"); sinistra.Children.Add(del);
-            del.Click += (_, _) => { if (sicuro) { Chiudi(); elimina(); return; } sicuro = true; del.Content = "Elimina davvero"; del.Style = S("DangerButtonStyle"); if (avviso is not null) Dico(avviso); };
+            del.Click += (_, _) => { if (sicuro) { Chiudi(); elimina(); return; } sicuro = true; del.Content = "Elimina davvero"; del.Style = S("DangerButtonStyle"); Stile.Tasto(del, "DangerButtonStyle"); if (avviso is not null) Dico(avviso); };
         }
         var corpo = Col(16, [Tx(titolo, 20, w: 600), .. campi, errore, Sides(sinistra, Mattoni.Tasto(nuovo ? "Aggiungi" : "Fatto", nuovo ? "StudioAccentButtonStyle" : "DoneButtonStyle", Vai)).At(g => g.Margin = new(0, 8, 0, 0))]);
-        var box = Box(corpo, B("StudioWindowBrush"), 16, T(24), B("StudioWindowLineBrush")); box.Width = 440; box.HorizontalAlignment = HorizontalAlignment.Center; box.VerticalAlignment = VerticalAlignment.Center;
+        var box = Box(corpo, B("StudioWindowBrush"), 16, T(24), B("StudioWindowLineBrush")); Stile.Riquadro(box, "domanda"); box.Width = 440; box.HorizontalAlignment = HorizontalAlignment.Center; box.VerticalAlignment = VerticalAlignment.Center;
         _velo = new Grid { Background = B("StudioOverlayBrush"), TabFocusNavigation = KeyboardNavigationMode.Cycle, Children = { box } }; Grid.SetRowSpan(_velo, 2); _root.Children.Add(_velo);
         _velo.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Chiudi(); } else if (e.Key == Windows.System.VirtualKey.Enter && e.OriginalSource is TextBox) { e.Handled = true; Vai(); } };
         if (campi.OfType<StackPanel>().SelectMany(s => s.Children).OfType<TextBox>().FirstOrDefault() is not { } primo) return;
         primo.TextChanged += (_, _) => errore.Visibility = Visibility.Collapsed; primo.Loaded += (_, _) => { primo.Focus(FocusState.Programmatic); primo.Select(primo.Text.Length, 0); };
     }
-    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200 }; BoxLook.Apply(t.Resources); AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
+    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200 }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
 
     void FinestraObiettivo(Obiettivo? o)
     {
@@ -68,7 +68,7 @@ public sealed partial class MainWindow
     void FinestraStep(Step? s)
     {
         var (campo, nome) = CampoNome(s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi; int di = s?.Obiettivo ?? Aperto!.Id;
-        var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }; foreach (var o in tutti) combo.Items.Add(new ComboBoxItem { Content = o.Nome }); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di); AutomationProperties.SetName(combo, "Obiettivo");
+        var combo = Stile.Campo(new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }, "tendina"); foreach (var o in tutti) combo.Items.Add(new ComboBoxItem { Content = o.Nome }); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di); AutomationProperties.SetName(combo, "Obiettivo");
         // un nuovo step comincia il giorno dopo l'ultimo dell'obiettivo, se è ancora da venire
         var ultimo = Dati.Di(di).Select(x => x.Al).DefaultIfEmpty(oggi).Max(); var da = s?.Dal ?? (ultimo > oggi ? ultimo.AddDays(1) : oggi.AddDays(1));
         var dal = new CampoGiorno("Dal", da); var al = new CampoGiorno("Al", s?.Al ?? da.AddDays(2)); int durata = al.Giorno.DayNumber - dal.Giorno.DayNumber;

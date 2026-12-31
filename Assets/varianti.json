@@ -1,0 +1,1233 @@
+{
+  "varianti": [
+    {
+      "id": "tasto-principale",
+      "variante": "Video Creator Studio | Arancione pieno nella cornice",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "lati": 15,
+        "testo": 13,
+        "spento": 35,
+        "fondo": "#FFFF8036",
+        "scritta": "#FF160A04",
+        "bordo": "#FFA34A18"
+      }
+    },
+    {
+      "id": "tasto-principale",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis+Offerte Telegram | Arancione piatto",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 18,
+        "testo": 14,
+        "spento": 100,
+        "fondo": "#FFFF6B1A",
+        "scritta": "#FF0F0F10",
+        "bordo": "#23000000"
+      }
+    },
+    {
+      "id": "tasto-principale",
+      "variante": "MyStream | Arancione piatto, più alto, con icona",
+      "misure": {
+        "alto": 46,
+        "angoli": 10,
+        "lati": 22,
+        "testo": 14,
+        "spento": 100,
+        "fondo": "#FFFF6B1A",
+        "scritta": "#FF0F0F10",
+        "bordo": "#23000000"
+      }
+    },
+    {
+      "id": "tasto-principale",
+      "variante": "Offerte Telegram | Colore del canale",
+      "misure": {
+        "alto": 56,
+        "angoli": 10,
+        "lati": 28,
+        "testo": 16,
+        "spento": 40,
+        "fondo": "#FFF2B705",
+        "scritta": "#FF151619"
+      }
+    },
+    {
+      "id": "tasto-principale",
+      "variante": "Retro | Bianco, arancione col mouse",
+      "misure": {
+        "alto": 34,
+        "angoli": 10,
+        "lati": 14,
+        "testo": 13.5,
+        "spento": 40,
+        "fondo": "#FFEDECE8",
+        "scritta": "#FF161617"
+      }
+    },
+    {
+      "id": "tasto-azione",
+      "variante": "Video Creator Studio | Grigio nella cornice nera",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "lati": 14,
+        "testo": 13,
+        "spento": 35,
+        "fondo": "#FF232327",
+        "scritta": "#FFD8D8DC",
+        "bordo": "#FF38383E"
+      }
+    },
+    {
+      "id": "tasto-azione",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis+Offerte Telegram | Solo bordo",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 16,
+        "testo": 14,
+        "spento": 100,
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FF66666E"
+      }
+    },
+    {
+      "id": "tasto-azione",
+      "variante": "Offerte Telegram | Solo bordo, bordo scuro",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 20,
+        "testo": 14,
+        "spento": 40,
+        "scritta": "#FFEDEDEB",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "tasto-azione",
+      "variante": "Retro | Grigio rialzato",
+      "misure": {
+        "alto": 34,
+        "angoli": 10,
+        "lati": 14,
+        "testo": 13.5,
+        "spento": 40,
+        "fondo": "#FF262628",
+        "scritta": "#FFEDECE8",
+        "bordo": "#FF252527"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "Video Creator Studio | Grigio nella cornice nera",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "icona": 16,
+        "spento": 35,
+        "fondo": "#FF232327",
+        "scritta": "#FFD8D8DC",
+        "bordo": "#FF38383E"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis+Offerte Telegram | Senza fondo",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "icona": 16,
+        "spento": 100,
+        "scritta": "#FFAAAAAE",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "MirrorLink | Tondo sopra il video",
+      "misure": {
+        "alto": 36,
+        "angoli": 18,
+        "icona": 14,
+        "fondo": "#B30F0F10",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "MyStream | Comandi del player",
+      "misure": {
+        "alto": 56,
+        "angoli": 28,
+        "icona": 20,
+        "fondo": "#26FFFFFF",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "Offerte Telegram | Quadrato piccolo",
+      "misure": {
+        "alto": 36,
+        "angoli": 10,
+        "icona": 16,
+        "spento": 40,
+        "scritta": "#FF9B9B9F"
+      }
+    },
+    {
+      "id": "tasto-icona",
+      "variante": "Retro | Quadrato piccolo senza fondo",
+      "misure": {
+        "alto": 34,
+        "angoli": 10,
+        "icona": 16,
+        "spento": 40,
+        "scritta": "#FFEDECE8"
+      }
+    },
+    {
+      "id": "tasto-elimina",
+      "variante": "Video Creator Studio | Grigio con scritta rossa, rosso solo alla conferma",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "lati": 14,
+        "testo": 13,
+        "spento": 35,
+        "fondo": "#FF232327",
+        "scritta": "#FFFF6A60",
+        "bordo": "#FF38383E"
+      }
+    },
+    {
+      "id": "tasto-elimina",
+      "variante": "Morph | Rosso pieno",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 16,
+        "testo": 14,
+        "spento": 100,
+        "fondo": "#FFE5483E",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FFE5483E"
+      }
+    },
+    {
+      "id": "tasto-elimina",
+      "variante": "Offerte Telegram | Bordo e scritta rossi, pieno col mouse",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 20,
+        "testo": 14,
+        "spento": 40,
+        "scritta": "#FFFF5C52",
+        "bordo": "#FFFF5C52"
+      }
+    },
+    {
+      "id": "tasto-elimina",
+      "variante": "Retro | Solo scritta rossa",
+      "misure": {
+        "alto": 34,
+        "angoli": 10,
+        "lati": 14,
+        "testo": 13.5,
+        "spento": 40,
+        "scritta": "#FFF2412D"
+      }
+    },
+    {
+      "id": "tasto-significato",
+      "variante": "Video Creator Studio | Icona o colore secondo cosa fa",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "lati": 14,
+        "testo": 13,
+        "spento": 35,
+        "fondo": "#FF232327",
+        "scritta": "#FFD8D8DC",
+        "bordo": "#FF38383E"
+      }
+    },
+    {
+      "id": "tasti-vicini",
+      "variante": "Video Creator Studio | Uniti in una striscia",
+      "misure": {
+        "alto": 32,
+        "angoli": 9,
+        "lati": 14,
+        "testo": 13,
+        "scritta": "#FFC4C4C8"
+      }
+    },
+    {
+      "id": "tasti-vicini",
+      "variante": "Morph | Icone staccate, senza fondo",
+      "misure": {
+        "alto": 36,
+        "angoli": 10,
+        "scritta": "#FFAAAAAE",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "tasti-vicini",
+      "variante": "MyStream+Jarvis | Staccati, uno accanto all'altro",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 16,
+        "testo": 14,
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FF66666E"
+      }
+    },
+    {
+      "id": "tasti-vicini",
+      "variante": "Retro | Senza fondo, col tasto della tastiera scritto accanto",
+      "misure": {
+        "alto": 38,
+        "angoli": 10,
+        "lati": 14,
+        "testo": 13.5,
+        "scritta": "#FFEDECE8"
+      }
+    },
+    {
+      "id": "schede",
+      "variante": "Video Creator Studio | Passi uniti, col colore dello stato",
+      "misure": {
+        "alto": 46,
+        "angoli": 9,
+        "lati": 12,
+        "testo": 12,
+        "scritta": "#FFC4C4C8"
+      }
+    },
+    {
+      "id": "schede",
+      "variante": "Forma | Passi uniti, la barra si riempie di verde",
+      "misure": {
+        "alto": 46,
+        "angoli": 9,
+        "lati": 12,
+        "testo": 12,
+        "scritta": "#FFC4C4C8"
+      }
+    },
+    {
+      "id": "schede",
+      "variante": "Morph | Pastiglie con pallino e barra",
+      "misure": {
+        "alto": 42,
+        "angoli": 12,
+        "lati": 12,
+        "testo": 12,
+        "fondo": "#26FF6B1A",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#B2FF6B1A"
+      }
+    },
+    {
+      "id": "schede-semplici",
+      "variante": "Forma | Striscia con icona e nome, aperta arancione tenue",
+      "misure": {
+        "alto": 32,
+        "angoli": 9,
+        "lati": 14,
+        "testo": 13,
+        "fondo": "#FF3D2013",
+        "scritta": "#FFFF7A30",
+        "bordo": "#52FF6B1A"
+      }
+    },
+    {
+      "id": "schede-semplici",
+      "variante": "MyStream | Pastiglie con bordo bianco",
+      "misure": {
+        "alto": 43,
+        "angoli": 12,
+        "lati": 12,
+        "testo": 12,
+        "fondo": "#1CEDEDEB",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "schede-semplici",
+      "variante": "Jarvis | Tasti di Windows, aperto arancione pieno",
+      "misure": {
+        "alto": 36,
+        "angoli": 12,
+        "lati": 16,
+        "testo": 14,
+        "fondo": "#FFFF6B1A",
+        "scritta": "#FF0F0F10",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "barra-alto",
+      "variante": "Video Creator Studio | Logo, sigla a puntini, pallino",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "Morph | Solo logo",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "MyStream | Sigla a puntini e pallino",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "MirrorLink | Logo e frase",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "Jarvis | Nome intero a puntini, senza linea",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "Offerte Telegram | Logo e canale in uso",
+      "misure": {}
+    },
+    {
+      "id": "barra-alto",
+      "variante": "Retro | Nome a puntini, ricerca, azione",
+      "misure": {}
+    },
+    {
+      "id": "barra-finestra",
+      "variante": "Forma | Unita, con tre tasti uguali in una striscia",
+      "misure": {}
+    },
+    {
+      "id": "barra-finestra",
+      "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Offerte Telegram | Unita alla barra dell'app",
+      "misure": {}
+    },
+    {
+      "id": "barra-finestra",
+      "variante": "Jarvis | Unita, senza il filo chiaro attorno alla finestra",
+      "misure": {}
+    },
+    {
+      "id": "barra-finestra",
+      "variante": "Retro | Unita, con tasti suoi alti quanto la barra",
+      "misure": {}
+    },
+    {
+      "id": "voci-lato",
+      "variante": "Offerte Telegram | Pallino del canale sulla voce aperta",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 12,
+        "testo": 14,
+        "fondo": "#FF222225",
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "voci-lato",
+      "variante": "Retro | Pallino colorato e numero a destra",
+      "misure": {
+        "alto": 32,
+        "angoli": 6,
+        "lati": 10,
+        "testo": 13.5,
+        "fondo": "#FF262628",
+        "scritta": "#FFEDECE8"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "Video Creator Studio | Striscia, accesa arancione tenue",
+      "misure": {
+        "alto": 32,
+        "angoli": 9,
+        "lati": 14,
+        "testo": 13,
+        "fondo": "#FF3D2013",
+        "scritta": "#FFFF7A30",
+        "bordo": "#52FF6B1A"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "Morph | Pastiglie, accesa con bordo arancione",
+      "misure": {
+        "alto": 32,
+        "angoli": 8,
+        "lati": 14,
+        "testo": 13,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "MyStream | Pastiglie, accesa con bordo bianco",
+      "misure": {
+        "alto": 34,
+        "angoli": 9,
+        "lati": 14,
+        "testo": 14,
+        "fondo": "#FF222225",
+        "scritta": "#FFEDEDEB",
+        "bordo": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "MirrorLink | Pillola con le forme dello schermo",
+      "misure": {
+        "alto": 30,
+        "angoli": 15,
+        "lati": 12,
+        "testo": 12,
+        "fondo": "#FF222225",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "Offerte Telegram | Pillole staccate, accesa col colore del canale",
+      "misure": {
+        "alto": 36,
+        "angoli": 18,
+        "lati": 14,
+        "testo": 14,
+        "fondo": "#26F2B705",
+        "scritta": "#FFEDEDEB",
+        "bordo": "#FFF2B705"
+      }
+    },
+    {
+      "id": "scelta",
+      "variante": "Retro | Segmenti piccoli",
+      "misure": {
+        "alto": 26,
+        "angoli": 7,
+        "lati": 11,
+        "testo": 12.5,
+        "fondo": "#FF262628",
+        "scritta": "#FFEDECE8"
+      }
+    },
+    {
+      "id": "filtri",
+      "variante": "Video Creator Studio | Striscia piccola con i numeri",
+      "misure": {
+        "alto": 28,
+        "angoli": 9,
+        "lati": 11,
+        "testo": 13,
+        "fondo": "#FF3D2013",
+        "scritta": "#FFFF7A30",
+        "bordo": "#52FF6B1A"
+      }
+    },
+    {
+      "id": "filtri",
+      "variante": "Morph | Un tasto con menu per ogni filtro",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 16,
+        "testo": 14,
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FF66666E"
+      }
+    },
+    {
+      "id": "filtri",
+      "variante": "Offerte Telegram | Tasto con contatore",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 16,
+        "testo": 14,
+        "fondo": "#26F2B705",
+        "scritta": "#FFEDEDEB",
+        "bordo": "#FFF2B705"
+      }
+    },
+    {
+      "id": "interruttore",
+      "variante": "Video Creator Studio | Nome a sinistra, interruttore in fondo a destra",
+      "misure": {}
+    },
+    {
+      "id": "interruttore",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis | Quello di Windows",
+      "misure": {}
+    },
+    {
+      "id": "interruttore",
+      "variante": "Offerte Telegram | Più grande, col colore del canale",
+      "misure": {}
+    },
+    {
+      "id": "tendina",
+      "variante": "Video Creator Studio | Cornice nera come i tasti",
+      "misure": {
+        "alto": 40,
+        "angoli": 12,
+        "lati": 17,
+        "testo": 13,
+        "fondo": "#FF232327",
+        "scritta": "#FFD8D8DC",
+        "bordo": "#FF38383E"
+      }
+    },
+    {
+      "id": "tendina",
+      "variante": "MirrorLink+Jarvis | Quella di Windows",
+      "misure": {
+        "alto": 40,
+        "angoli": 4,
+        "lati": 12,
+        "testo": 14,
+        "fondo": "#0FFFFFFF",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#18FFFFFF"
+      }
+    },
+    {
+      "id": "tendina",
+      "variante": "Offerte Telegram | Campo con freccia",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 12,
+        "testo": 14,
+        "fondo": "#FF0F0F10",
+        "scritta": "#FFEDEDEB",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "spunta",
+      "variante": "Video Creator Studio | Cerchio che dice anche lo stato",
+      "misure": {}
+    },
+    {
+      "id": "spunta",
+      "variante": "Morph | Quella di Windows",
+      "misure": {}
+    },
+    {
+      "id": "spunta",
+      "variante": "Offerte Telegram | Quadrata col colore del canale",
+      "misure": {}
+    },
+    {
+      "id": "cursore",
+      "variante": "Video Creator Studio | Tacche dentro la striscia, col nome e il valore",
+      "misure": {}
+    },
+    {
+      "id": "cursore",
+      "variante": "Jarvis+MyStream | Quello di Windows",
+      "misure": {}
+    },
+    {
+      "id": "cursore",
+      "variante": "Retro | Linea sottile, pallino bianco",
+      "misure": {}
+    },
+    {
+      "id": "campo-testo",
+      "variante": "Video Creator Studio | Bordo sottile, niente riga sotto",
+      "misure": {
+        "alto": 32,
+        "angoli": 4,
+        "lati": 10,
+        "testo": 14,
+        "fondo": "#FF18181A",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "campo-testo",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis | Quello di Windows",
+      "misure": {
+        "alto": 32,
+        "angoli": 4,
+        "lati": 10,
+        "testo": 14,
+        "fondo": "#0FFFFFFF",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#8BFFFFFF"
+      }
+    },
+    {
+      "id": "campo-testo",
+      "variante": "Offerte Telegram | Angoli tondi, alone del canale",
+      "misure": {
+        "alto": 40,
+        "angoli": 10,
+        "lati": 12,
+        "testo": 14,
+        "fondo": "#FF0F0F10",
+        "scritta": "#FFFFFFFF",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "campo-testo",
+      "variante": "Retro | Ricerca con icona e scorciatoia",
+      "misure": {
+        "alto": 34,
+        "angoli": 10,
+        "lati": 12,
+        "testo": 13.5,
+        "fondo": "#FF1D1D1F",
+        "bordo": "#FF252527"
+      }
+    },
+    {
+      "id": "titolo",
+      "variante": "Video Creator Studio | Medio, compatto",
+      "misure": {
+        "testo": 22,
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "titolo",
+      "variante": "MirrorLink+MyStream+Video Creator Studio | Medio, più grande",
+      "misure": {
+        "testo": 28,
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "titolo",
+      "variante": "Jarvis | Titolo dentro i riquadri",
+      "misure": {
+        "testo": 17,
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "titolo",
+      "variante": "Offerte Telegram | A puntini",
+      "misure": {
+        "testo": 28,
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "titolo",
+      "variante": "Retro | Semigrassetto col numero accanto",
+      "misure": {
+        "testo": 22,
+        "scritta": "#FFEDECE8"
+      }
+    },
+    {
+      "id": "etichetta",
+      "variante": "Video Creator Studio+Morph+MirrorLink | Maiuscola a larghezza fissa",
+      "misure": {
+        "testo": 12,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "etichetta",
+      "variante": "MyStream | Maiuscola col numero accanto",
+      "misure": {
+        "testo": 12,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "etichetta",
+      "variante": "Jarvis | Maiuscola, più piccola",
+      "misure": {
+        "testo": 11,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "etichetta",
+      "variante": "Offerte Telegram | Maiuscola, più piccola e più larga",
+      "misure": {
+        "testo": 11,
+        "scritta": "#FF9B9B9F"
+      }
+    },
+    {
+      "id": "etichetta",
+      "variante": "Retro | Minuscola",
+      "misure": {
+        "testo": 11.5,
+        "scritta": "#FF5C5B58"
+      }
+    },
+    {
+      "id": "numeri",
+      "variante": "Video Creator Studio | Con titolo sopra e nota sotto",
+      "misure": {
+        "testo": 12,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "numeri",
+      "variante": "MyStream | Numero dell'episodio",
+      "misure": {
+        "testo": 24,
+        "scritta": "#FFEDEDEB"
+      }
+    },
+    {
+      "id": "numeri",
+      "variante": "MyStream | Numero a puntini nelle pagine vuote",
+      "misure": {
+        "testo": 48,
+        "scritta": "#FFAAAAAE"
+      }
+    },
+    {
+      "id": "scheda",
+      "variante": "Video Creator Studio+MirrorLink+MyStream | Senza bordo",
+      "misure": {
+        "angoli": 16,
+        "margine": 20,
+        "testo": 14,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "scheda",
+      "variante": "Jarvis | Col bordo",
+      "misure": {
+        "angoli": 16,
+        "margine": 20,
+        "testo": 14,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "scheda",
+      "variante": "Offerte Telegram | Col bordo, più aria",
+      "misure": {
+        "angoli": 16,
+        "margine": 24,
+        "testo": 14,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "riga-impostazione",
+      "variante": "Video Creator Studio | Riquadro senza bordo",
+      "misure": {
+        "angoli": 16,
+        "margine": 20,
+        "testo": 14,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-impostazione",
+      "variante": "MirrorLink | Riquadro senza bordo, tendina di Windows",
+      "misure": {
+        "angoli": 16,
+        "margine": 20,
+        "testo": 14,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-impostazione",
+      "variante": "Jarvis | Etichetta, titolo grande e spiegazione",
+      "misure": {
+        "angoli": 16,
+        "margine": 20,
+        "testo": 11,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "riga-impostazione",
+      "variante": "Offerte Telegram | Righe in un solo riquadro, con le linee",
+      "misure": {
+        "angoli": 16,
+        "testo": 14,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "Video Creator Studio | Miniatura, passi colorati, numeri",
+      "misure": {
+        "angoli": 12,
+        "margine": 16,
+        "testo": 15,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "Morph | Casella, prima e dopo, stato",
+      "misure": {
+        "angoli": 12,
+        "margine": 16,
+        "testo": 16,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "MyStream | Episodio con numero e immagine",
+      "misure": {
+        "angoli": 14,
+        "margine": 12,
+        "testo": 24,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "MyStream | File con percorso",
+      "misure": {
+        "angoli": 12,
+        "margine": 16,
+        "testo": 14,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "Offerte Telegram | Offerta con casella e prezzo",
+      "misure": {
+        "angoli": 16,
+        "margine": 16,
+        "testo": 14,
+        "fondo": "#FF18181A",
+        "bordo": "#FF6B5817"
+      }
+    },
+    {
+      "id": "riga-elenco",
+      "variante": "Retro | Tessera del gioco recente",
+      "misure": {
+        "angoli": 16,
+        "margine": 8,
+        "testo": 14,
+        "fondo": "#FF1D1D1F"
+      }
+    },
+    {
+      "id": "copertina",
+      "variante": "MyStream | Locandina con bordo",
+      "misure": {}
+    },
+    {
+      "id": "copertina",
+      "variante": "MyStream | Larga, per continuare a guardare",
+      "misure": {}
+    },
+    {
+      "id": "copertina",
+      "variante": "Retro | Gioco con riga del colore della console",
+      "misure": {}
+    },
+    {
+      "id": "vuoto",
+      "variante": "Morph | Zona tratteggiata dove trascinare",
+      "misure": {}
+    },
+    {
+      "id": "vuoto",
+      "variante": "MyStream | Numero a puntini, titolo e azione",
+      "misure": {
+        "angoli": 16,
+        "margine": 40,
+        "testo": 48,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "vuoto",
+      "variante": "MirrorLink | Solo una frase al centro",
+      "misure": {
+        "angoli": 24,
+        "margine": 32,
+        "testo": 15,
+        "fondo": "#FF18181A"
+      }
+    },
+    {
+      "id": "vuoto",
+      "variante": "Offerte Telegram | Titolo a puntini grande e azione larga",
+      "misure": {
+        "angoli": 16,
+        "margine": 48,
+        "testo": 40,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "vuoto",
+      "variante": "Retro | Cinque puntini colorati",
+      "misure": {}
+    },
+    {
+      "id": "avanzamento",
+      "variante": "Video Creator Studio | Gialla a righe che scorrono, verde alla fine",
+      "misure": {}
+    },
+    {
+      "id": "avanzamento",
+      "variante": "Morph | Arancione piena",
+      "misure": {}
+    },
+    {
+      "id": "avanzamento",
+      "variante": "MyStream | Sottile, verde se finito",
+      "misure": {}
+    },
+    {
+      "id": "avanzamento",
+      "variante": "Jarvis | Quella di Windows",
+      "misure": {}
+    },
+    {
+      "id": "stato",
+      "variante": "Morph | Pallino e parola dello stesso colore",
+      "misure": {}
+    },
+    {
+      "id": "stato",
+      "variante": "MirrorLink | Pillola con menu, sopra il video",
+      "misure": {}
+    },
+    {
+      "id": "stato",
+      "variante": "Offerte Telegram | Pillola grigia col pallino",
+      "misure": {}
+    },
+    {
+      "id": "stato",
+      "variante": "Retro | Pallino della console",
+      "misure": {}
+    },
+    {
+      "id": "bollino",
+      "variante": "Video Creator Studio | Pastiglie colorate da togliere",
+      "misure": {}
+    },
+    {
+      "id": "bollino",
+      "variante": "MyStream | Sopra la locandina",
+      "misure": {
+        "angoli": 8,
+        "margine": 8,
+        "testo": 10,
+        "fondo": "#FF222225"
+      }
+    },
+    {
+      "id": "bollino",
+      "variante": "Offerte Telegram | Sconto e canale in uso",
+      "misure": {
+        "angoli": 10,
+        "margine": 8,
+        "testo": 12,
+        "fondo": "#26FF5C52"
+      }
+    },
+    {
+      "id": "bollino",
+      "variante": "Retro | Sopra la copertina",
+      "misure": {
+        "angoli": 12,
+        "margine": 8,
+        "testo": 11,
+        "fondo": "#8C000000"
+      }
+    },
+    {
+      "id": "avviso",
+      "variante": "Video Creator Studio | Lavoro in corso, col tasto per fermarlo",
+      "misure": {
+        "angoli": 14,
+        "margine": 16,
+        "testo": 14,
+        "fondo": "#E5141416",
+        "bordo": "#FFFFD60A"
+      }
+    },
+    {
+      "id": "avviso",
+      "variante": "MirrorLink | Titolo piccolo e spiegazione",
+      "misure": {
+        "angoli": 16,
+        "margine": 16,
+        "testo": 11,
+        "fondo": "#FF222225",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "avviso",
+      "variante": "MyStream | Messaggio breve sul video",
+      "misure": {
+        "angoli": 10,
+        "margine": 16,
+        "testo": 14,
+        "fondo": "#F2222225"
+      }
+    },
+    {
+      "id": "avviso",
+      "variante": "Retro | Pillola in basso",
+      "misure": {
+        "angoli": 21,
+        "margine": 18,
+        "testo": 13.5,
+        "fondo": "#FF262628",
+        "bordo": "#FF303033"
+      }
+    },
+    {
+      "id": "domanda",
+      "variante": "Video Creator Studio | Esci a sinistra, azione a destra",
+      "misure": {
+        "angoli": 16,
+        "testo": 20,
+        "fondo": "#FF1B1B1E",
+        "bordo": "#FF45454C"
+      }
+    },
+    {
+      "id": "domanda",
+      "variante": "Morph+MyStream | Quella di Windows, grigia",
+      "misure": {
+        "angoli": 16,
+        "testo": 20,
+        "fondo": "#FF18181A",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "domanda",
+      "variante": "Jarvis | Quella di Windows, com'è",
+      "misure": {
+        "angoli": 8,
+        "testo": 20,
+        "fondo": "#FF2C2C2C",
+        "bordo": "#FF3A3A3A"
+      }
+    },
+    {
+      "id": "menu",
+      "variante": "Video Creator Studio | Come le finestre dell'app",
+      "misure": {
+        "angoli": 12,
+        "margine": 2,
+        "fondo": "#FF18181A",
+        "bordo": "#FF45454C"
+      }
+    },
+    {
+      "id": "menu",
+      "variante": "Morph+MyStream+MirrorLink | Quello di Windows",
+      "misure": {
+        "angoli": 8,
+        "margine": 2,
+        "fondo": "#FF2C2C2C",
+        "bordo": "#FF3A3A3A"
+      }
+    },
+    {
+      "id": "menu",
+      "variante": "Offerte Telegram | Righe alte col tondo del canale",
+      "misure": {
+        "angoli": 16,
+        "margine": 6,
+        "fondo": "#FF222225",
+        "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "suggerimento",
+      "variante": "Video Creator Studio | Grigio, piccolo",
+      "misure": {
+        "angoli": 7,
+        "margine": 9,
+        "testo": 12,
+        "fondo": "#FF232327",
+        "bordo": "#FF45454C"
+      }
+    },
+    {
+      "id": "suggerimento",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis+Offerte Telegram | Quello di Windows",
+      "misure": {
+        "angoli": 4,
+        "margine": 9,
+        "testo": 12,
+        "fondo": "#FF2C2C2C",
+        "bordo": "#FF3A3A3A"
+      }
+    },
+    {
+      "id": "colori",
+      "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Jarvis | Forma",
+      "misure": {}
+    },
+    {
+      "id": "colori",
+      "variante": "Offerte Telegram | Forma col colore del canale",
+      "misure": {}
+    },
+    {
+      "id": "colori",
+      "variante": "Retro | Più chiari e un po' caldi",
+      "misure": {}
+    },
+    {
+      "id": "angoli",
+      "variante": "Video Creator Studio | Nuovo",
+      "misure": {}
+    },
+    {
+      "id": "angoli",
+      "variante": "Morph+MyStream+MirrorLink+Jarvis | Prima",
+      "misure": {}
+    },
+    {
+      "id": "angoli",
+      "variante": "Offerte Telegram+Retro | Pagine web",
+      "misure": {}
+    }
+  ]
+}

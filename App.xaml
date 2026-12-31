@@ -1204,6 +1204,96 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+        
+            <!-- Gli stili di prima, ancora usati da Morph, MyStream, MirrorLink, Jarvis e Offerte Telegram -->
+            <Style x:Key="OldPageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FormaSans}" />
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="CharacterSpacing" Value="-20" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextBrush}" />
+            </Style>
+
+            <!-- Etichetta in maiuscolo monospaziato: la firma di Forma, una per blocco -->
+            <Style x:Key="OldSectionLabelStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FormaMono}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="CharacterSpacing" Value="100" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextSecondaryBrush}" />
+            </Style>
+            <Style x:Key="OldMonoStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FormaMono}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextSecondaryBrush}" />
+            </Style>
+            <!-- Numeri grandi normali: Geist Mono. I puntini (DotNumeralStyle) solo per il numero principale della schermata -->
+            <Style x:Key="OldBigNumberStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FormaMono}" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="FontSize" Value="40" />
+                <Setter Property="LineHeight" Value="44" />
+                <Setter Property="CharacterSpacing" Value="-20" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextBrush}" />
+            </Style>
+            <Style x:Key="OldDotNumeralStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FormaDot}" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontSize" Value="48" />
+                <Setter Property="LineHeight" Value="48" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextBrush}" />
+            </Style>
+
+            <Style x:Key="OldStudioCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource StudioCardBrush}" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+
+            <Style x:Key="OldCardButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Padding" Value="20,16" />
+                <Setter Property="MinHeight" Value="76" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="{ThemeResource StudioCardBrush}" />
+            </Style>
+
+            <Style x:Key="OldStudioButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="16,6" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{ThemeResource StudioStrokeStrongBrush}" />
+            </Style>
+
+            <Style x:Key="OldStudioAccentButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="18,6" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="FontWeight" Value="Medium" />
+            </Style>
+
+            <!-- Pulsanti senza bordo (icone, voci secondarie) -->
+            <Style x:Key="OldQuietButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="MinWidth" Value="40" />
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource StudioTextSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="OldToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="MinWidth" Value="48" />
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="IsTabStop" Value="False" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

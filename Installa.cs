@@ -3,8 +3,7 @@ namespace TappeApp;
 #if FINESTRE
 #pragma warning disable CA1416
 /// <summary>
-/// Niente installer da scaricare: la prima volta Tappe si copia da sola fra i programmi, si mette nel menu Start e fra le app
-/// installate, e si riapre da lì. Aperta di nuovo dalla cartella IPForma, porta sempre alla copia installata.
+/// L'app sta fra i programmi, nel menu Start e fra le app installate.
 /// </summary>
 static class Installa
 {
@@ -16,22 +15,10 @@ static class Installa
     /// <summary>Il nome con cui Windows riconosce gli avvisi.</summary>
     public const string Id = "GiuseppeZagaria.Tappe"; public const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run"; const string Classi = @"Software\Classes\";
 
-    /// <summary>True se si è già aperta la copia installata e questa può chiudersi.</summary>
-    public static bool Avvia()
+    /// <summary>Menu Start e «App installate», quando serve. I file li mette l'installatore (cartella «installatore»).</summary>
+    public static void Avvia()
     {
-        try
-        {
-            var me = Environment.ProcessPath!;
-            if (string.Equals(Path.GetFullPath(me), Path.GetFullPath(Exe), StringComparison.OrdinalIgnoreCase)) { if (Known() != Aggiorna.Now || !File.Exists(Link)) Register(); return false; }
-            if (!File.Exists(Exe) || Known() < Aggiorna.Now)
-            {
-                Directory.CreateDirectory(Dir); File.Copy(me, Exe + ".new", true);
-                if (File.Exists(Exe)) File.Move(Exe, Aggiorna.Vecchio(Exe)); // anche se è aperta: Windows permette di rinominarla
-                File.Move(Exe + ".new", Exe); Register(); App.Log("Installata, versione " + Aggiorna.Now);
-            }
-            Process.Start(new ProcessStartInfo(Exe) { UseShellExecute = true, WorkingDirectory = Dir }); return true;
-        }
-        catch (Exception e) { App.Log("Installazione: " + e.Message); return false; } // si apre comunque da dov'è
+        try { if (string.Equals(Path.GetFullPath(Environment.ProcessPath!), Path.GetFullPath(Exe), StringComparison.OrdinalIgnoreCase) && (Known() != Aggiorna.Now || !File.Exists(Link))) Register(); } catch (Exception e) { App.Log("Installazione: " + e.Message); }
     }
 
     static Version Known() { try { using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Key); return Version.TryParse(k?.GetValue("DisplayVersion") as string, out var v) ? v : new(0, 0, 0); } catch { return new(0, 0, 0); } }
@@ -42,7 +29,7 @@ static class Installa
         {
             using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Key);
             foreach (var (n, v) in new[] { ("DisplayName", "Tappe"), ("DisplayVersion", Aggiorna.Now.ToString()), ("Publisher", "Giuseppe Zagaria"), ("DisplayIcon", Exe), ("InstallLocation", Dir), ("UninstallString", $"\"{Exe}\" --disinstalla") }) k.SetValue(n, v);
-            k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024));
+            k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(new DirectoryInfo(Dir).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024));
         }
         catch (Exception e) { App.Log("App installate: " + e.Message); }
         try // avvisi: nome, icona e «tappe:», che apre l'app quando si clicca l'avviso

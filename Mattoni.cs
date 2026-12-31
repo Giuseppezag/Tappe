@@ -32,6 +32,7 @@ static class Mattoni
     {
         var b = Strip.Item(testo, segno, -1, false, go); if (testo.Length == 0) { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, nome); } AutomationProperties.SetName(b, nome); b.IsEnabled = attiva; return b;
     }
+    public static Strip Uniti(IEnumerable<UIElement> voci) => Stile.Striscia(Strip.Of(voci), "tasti-vicini");
     public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
     /// <summary>Il nome di uno step, che si clicca per modificarlo.</summary>
     public static Button Nome(string testo, double size, int peso, Brush c, Action go)

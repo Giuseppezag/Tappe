@@ -28,7 +28,9 @@ static class P
     }
     public static TextBlock Mu(string t, double size = 12) => Tx(t, size, Forma.Muted, wrap: true);
     public static TextBlock Mono(string t, double size = 12, Brush? c = null, double sp = 0, int w = 400) => Tx(t, size, c ?? Forma.Muted, w, Forma.Mono, sp);
-    public static TextBlock St(string t, string style) => new() { Text = t, Style = S(style) };
+    public static TextBlock St(string t, string style) { var x = new TextBlock { Text = t, Style = S(style) }; return style == "SectionLabelStyle" ? Stile.Scritta(x, "etichetta") : x; }
+    /// <summary>Il titolo di una pagina.</summary>
+    public static TextBlock Titolo(string t) => Stile.Scritta(Tx(t, 22, w: 500), "titolo");
     public static FontIcon Ic(string g, double size = 16, Brush? c = null) { var i = new FontIcon { Glyph = g, FontSize = size, VerticalAlignment = VerticalAlignment.Center }; if (c is not null) i.Foreground = c; return i; }
     public static Ellipse Dot(double d, Brush c) => new() { Width = d, Height = d, Fill = c, VerticalAlignment = VerticalAlignment.Center };
     public static Border Box(UIElement? child, Brush? bg, double r, Thickness pad, Brush? line = null, double lw = 1) => new() { Child = child, Background = bg, CornerRadius = new(r), Padding = pad, BorderBrush = line, BorderThickness = T(line is null ? 0 : lw) };
@@ -36,7 +38,7 @@ static class P
     public static T At<T>(this T e, Action<T> set) { set(e); return e; }
 
     /// <summary>Tasto con uno stile dell'app.</summary>
-    public static Button K(object content, string style, bool on = true) => new() { Content = content, Style = S(style), IsEnabled = on, VerticalAlignment = VerticalAlignment.Center };
+    public static Button K(object content, string style, bool on = true) => Stile.Tasto(new() { Content = content, Style = S(style), IsEnabled = on, VerticalAlignment = VerticalAlignment.Center }, style);
     /// <summary>Tasto disegnato a mano dall'app, sul tasto di Windows.</summary>
     public static Button Win(object content) => new() { Content = content, Style = S("DefaultButtonStyle"), VerticalAlignment = VerticalAlignment.Center };
     /// <summary>Tasto delle app fatte con pagine web: misure e colori presi dal loro foglio di stile.</summary>

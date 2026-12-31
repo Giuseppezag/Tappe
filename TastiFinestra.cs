@@ -24,13 +24,6 @@ static class TastiFinestra
         State(); strip.Children.Add(small); strip.Children.Add(big); strip.Children.Add(close); return strip;
     }
 
-    /// <summary>Dice a Windows dov'è «ingrandisci»: così fermandosi sopra compare il riquadro per affiancare le finestre.</summary>
-    public static void Place(Window window, Strip strip, FrameworkElement root)
-    {
-        var b = (Button)strip.Children[1]; if (b.ActualWidth <= 0 || root.XamlRoot is null) return; double s = root.XamlRoot.RasterizationScale; var at = b.TransformToVisual(root).TransformPoint(new(0, 0));
-        InputNonClientPointerSource.GetForWindowId(window.AppWindow.Id).SetRegionRects(NonClientRegionKind.Maximize, [new() { X = (int)Math.Round(at.X * s), Y = (int)Math.Round(at.Y * s), Width = (int)Math.Round(b.ActualWidth * s), Height = (int)Math.Round(b.ActualHeight * s) }]);
-    }
-
     static Button One(string name, string path) { var b = new Button { Style = P.S("PickButtonStyle"), Width = 40, Padding = new(0), IsTabStop = false, Content = Sign(path) }; Name(b, name); return b; }
     static void Name(Button b, string name) { AutomationProperties.SetName(b, name); if ((ToolTipService.GetToolTip(b) as string) != name && name != "Ingrandisci" && name != "Ripristina") ToolTipService.SetToolTip(b, name); } // su «ingrandisci» parla già Windows
     static void Ink(Button b) { if (b.Content is Grid { Children: [Microsoft.UI.Xaml.Shapes.Path p] }) p.Stroke = b.Foreground; }

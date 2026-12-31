@@ -9,11 +9,9 @@ static class Aggiorna
     public static Version Now { get; } = typeof(App).Assembly.GetName().Version is { } v ? new(v.Major, v.Minor, v.Build) : new(0, 0, 0);
     public static void Start()
     {
-        if (Environment.ProcessPath is { } me) foreach (var f in Directory.GetFiles(Path.GetDirectoryName(me)!, Path.GetFileName(me) + ".*.old")) try { File.Delete(f); } catch { } // quella ancora aperta per gli avvisi si toglie la volta dopo
+        _ = Task.Delay(20000).ContinueWith(_ => { try { foreach (var d in Directory.GetDirectories(Path.GetDirectoryName(Environment.ProcessPath!)!, ".*")) try { Directory.Delete(d, true); } catch { } } catch { } }); // i file della versione di prima
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) }; _timer.Tick += (_, _) => Check(); _timer.Start();
     }
-    /// <summary>Un nome sempre nuovo: la copia degli avvisi può tenere aperta quella di prima.</summary>
-    public static string Vecchio(string exe) => $"{exe}.{DateTime.Now.Ticks}.old";
     static (string File, Version V)? Newest() => !Directory.Exists(Folder) ? null : Directory.GetFiles(Folder, "Tappe-update-*.exe").Select(f => (f, Regex.Match(f, @"Tappe-update-(\d+\.\d+\.\d+)\.exe$", RegexOptions.IgnoreCase))).Where(x => x.Item2.Success).Select(x => ((string, Version)?)(x.f, Version.Parse(x.Item2.Groups[1].Value))).OrderByDescending(x => x!.Value.Item2).FirstOrDefault();
     static void Check()
     {
@@ -33,9 +31,8 @@ static class Aggiorna
     }
     static void Apply(string file, Version v)
     {
-        var me = Environment.ProcessPath!; Directory.CreateDirectory(App.DataDir); File.WriteAllText(Tried, v.ToString());
-        var old = Vecchio(me); File.Copy(file, me + ".new", true); File.SetLastWriteTimeUtc(me + ".new", DateTime.UtcNow); File.Move(me, old);
-        try { File.Move(me + ".new", me); } catch { File.Move(old, me, true); throw; }
-        Process.Start(new ProcessStartInfo(me, "--riaperta") { UseShellExecute = true }); Environment.Exit(0);
+        // Il file è l'installatore: mette i file nuovi, riapre l'app e, se non parte, rimette quelli di prima
+        Directory.CreateDirectory(App.DataDir); File.WriteAllText(Tried, v.ToString()); var mio = Path.Combine(App.DataDir, "aggiorna.exe"); File.Copy(file, mio, true);
+        Process.Start(new ProcessStartInfo(mio, "--aggiorna") { UseShellExecute = true, WorkingDirectory = App.DataDir }); Environment.Exit(0);
     }
 }
