@@ -12,7 +12,7 @@ public sealed partial class MainWindow
     /// <summary>Voci di lato: pallino con lo stato e numero degli step che mancano (scelta di Giuseppe, 31/12/2026).</summary>
     FrameworkElement Lato(Obiettivo aperto)
     {
-        var s = Col(2, St("I TUOI OBIETTIVI", "SectionLabelStyle").At(t => t.Margin = new(12, 8, 0, 6))); s.Padding = T(12);
+        var s = Col(2, Sides(St("I TUOI OBIETTIVI", "SectionLabelStyle"), Mono(Dati.Ora.Obiettivi.Length.ToString(), 12)).At(t => t.Margin = new(12, 8, 10, 6))); s.Padding = T(12);
         foreach (var o in Dati.Ora.Obiettivi)
         {
             bool on = o.Id == aperto.Id; var b = Web(Sides(Mattoni.Colonne([7, -1], 10, Dot(7, Mattoni.Tinta(StatoDi(o), Forma.LineStrong)), new TextBlock { Text = o.Nome, TextTrimming = TextTrimming.CharacterEllipsis }), Tx(Dati.Di(o.Id).Count(x => !x.Fatto).ToString(), 12, Forma.Muted)), on ? Forma.Raised : Forma.Transparent, on ? Forma.Text : Forma.Muted, null, 6, 32, 10, 13.5, 400);

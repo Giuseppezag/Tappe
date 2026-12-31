@@ -11,6 +11,11 @@ App Windows di Giuseppe: macro obiettivi divisi in step fissati nel tempo. Fatta
 - Schede in alto alte 40 (versione sua in Forma).
 - Voci di lato: pallino con lo stato e numero. Pagina vuota: titolo a puntini. Nome «Tappe» «per ora va bene».
 
+- Calendario: una fascia per ogni obiettivo, dal giorno in cui e' nato alla sua data (bandierina), sopra i suoi step.
+- Schede in alto: numero, cerchio e barra con l'avanzamento vero. Regole nei conti di `Dati.cs` (`ContoOggi`, `ContoObiettivi`, `ContoMese`). Oggi = step che finiscono oggi e ritardi, non quelli lunghi in corso.
+- «I tuoi obiettivi» ha a destra quanti sono.
+- `Scorri.cs`: lo scorrimento di Forma, copiato cosi' com'e'.
+
 ## Compilare (.NET 10, anche senza Windows)
 `dotnet publish -c Release -r win-arm64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=1.0.N -o out`
 
