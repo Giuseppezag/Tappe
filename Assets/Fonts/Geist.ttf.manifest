@@ -1,0 +1,28 @@
+{
+ "fonts": [
+  {
+   "font_style": "normal",
+   "font_weight": 400,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Geist-Regular.ttf"
+  },
+  {
+   "font_style": "normal",
+   "font_weight": 500,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Geist-Medium.ttf"
+  },
+  {
+   "font_style": "normal",
+   "font_weight": 600,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Geist-SemiBold.ttf"
+  },
+  {
+   "font_style": "normal",
+   "font_weight": 700,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Geist-Bold.ttf"
+  }
+ ]
+}

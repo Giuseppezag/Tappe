@@ -1,0 +1,16 @@
+# Tappe
+App Windows di Giuseppe: macro obiettivi divisi in step fissati nel tempo. Fatta seguendo `IPForma\FORMA\PROGRAMMAZIONE\NUOVA-APP.md`.
+- `App.xaml`, `Vcs/`, `TastiFinestra.cs`, `Pezzi.cs`: copiati da Forma 1.0.7 senza ritocchi. Per cambiare aspetto si parte da li'.
+- `Mattoni.cs`: pezzi di Tappe costruiti con quelli di Forma. `Linea` e `Blocco` (la linea del tempo) in Forma non c'erano.
+- `MainWindow.cs` barra e schede, `Pagine.cs` le schermate, `Finestre.cs` le finestre e il campo per scegliere un giorno.
+- `Dati.cs`: dati in `%LOCALAPPDATA%\Tappe\dati.json`, con `.bak` e una copia al giorno (le ultime 14) in `IPForma\TAPPE\Copie`. Indietro e avanti passano tutti da `Dati.Cambia`.
+- `Avvisi.cs`: un avviso al giorno dalle 8. Con «Parti con Windows» gira una copia senza finestra (`--avvisi`). `--prova-avviso` ne manda uno di prova.
+- `Installa.cs`, `Aggiorna.cs`: come in Forma. Aggiornamenti da `IPForma\TAPPE\PROGRAMMAZIONE\Aggiornamento\Tappe-update-1.0.N.exe`.
+
+## Scelte di Giuseppe (31/12/2026)
+- Voci di lato: pallino con lo stato e numero. Pagina vuota: titolo a puntini. Nome «Tappe» «per ora va bene».
+
+## Compilare (.NET 10, anche senza Windows)
+`dotnet publish -c Release -r win-arm64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=1.0.N -o out`
+
+Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissare il giorno.

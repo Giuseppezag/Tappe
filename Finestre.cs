@@ -1,0 +1,84 @@
+using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Automation; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Controls.Primitives; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
+using static TappeApp.P;
+namespace TappeApp;
+
+/// <summary>Un giorno: si apre un mese dove sceglierlo. Fatto coi pezzi di Forma, così è in italiano e parte da lunedì.</summary>
+sealed class CampoGiorno : StackPanel
+{
+    readonly TextBlock _testo = Tx(""); readonly Button _b; readonly Flyout _apri; readonly StackPanel _mese = new() { Spacing = 8 }; DateOnly _giorno, _vista;
+    public event Action? Scelto;
+    public DateOnly Giorno { get => _giorno; set { _giorno = value; _testo.Text = Dati.Lunga(value); AutomationProperties.SetName(_b, $"{_nome}, {_testo.Text}"); } }
+    readonly string _nome;
+    public CampoGiorno(string nome, DateOnly giorno)
+    {
+        _nome = nome; Spacing = 6; _b = new Button { Style = S("FlatButtonStyle"), Content = Sides(_testo, Ic("\uE787", 14, Forma.Muted)), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Height = 34, MinHeight = 0, Padding = T(11, 0), CornerRadius = new(4), Background = Forma.Surface, BorderBrush = Forma.Line, BorderThickness = T(1) };
+        _apri = BoxLook.Sheet(_mese, 7 * 36, FlyoutPlacementMode.BottomEdgeAlignedLeft); Children.Add(Tx(nome, 13)); Children.Add(_b); Giorno = giorno; _b.Click += (_, _) => { _vista = new(_giorno.Year, _giorno.Month, 1); Disegna(); _apri.ShowAt(_b); };
+    }
+    void Disegna()
+    {
+        _mese.Children.Clear(); void Vai(int n) { _vista = _vista.AddMonths(n); Disegna(); }
+        _mese.Children.Add(Sides(Tx(Dati.Maiuscola($"{Dati.Mesi[_vista.Month - 1]} {_vista.Year}"), 14, w: 600), Strip.Of([Mattoni.Voce("", "\uE76B", "Mese prima", () => Vai(-1)), Mattoni.Voce("", "\uE76C", "Mese dopo", () => Vai(1))])));
+        var g = new Grid(); for (int i = 0; i < 7; i++) { g.ColumnDefinitions.Add(new() { Width = new(36) }); g.RowDefinitions.Add(new() { Height = new(i == 0 ? 24 : 34) }); var t = Mono("LMMGVSD"[i].ToString(), 11).At(x => x.HorizontalAlignment = HorizontalAlignment.Center); Grid.SetColumn(t, i); g.Children.Add(t); }
+        var primo = Dati.Lunedi(_vista);
+        for (int i = 0; i < 42; i++)
+        {
+            var d = primo.AddDays(i); bool on = d == _giorno, oggi = d == Dati.Oggi; var b = new Button { Style = S("FlatButtonStyle"), Content = Mono(d.Day.ToString(), 13, on ? B("StudioPickOnTextBrush") : oggi ? Forma.Orange : d.Month == _vista.Month ? Forma.Text : B("StudioGrayBrush")), Width = 34, Height = 32, MinWidth = 0, MinHeight = 0, Padding = T(0), CornerRadius = new(9), Background = on ? B("StudioPickOnBrush") : Forma.Transparent, BorderBrush = B("StudioPickOnEdgeBrush"), BorderThickness = T(on ? 1 : 0) };
+            AutomationProperties.SetName(b, Dati.Lunga(d)); b.Click += (_, _) => { Giorno = d; _apri.Hide(); Scelto?.Invoke(); }; Grid.SetColumn(b, i % 7); Grid.SetRow(b, i / 7 + 1); g.Children.Add(b);
+        }
+        _mese.Children.Add(g);
+    }
+}
+
+public sealed partial class MainWindow
+{
+    Grid? _velo;
+    void Chiudi() { if (_velo is null) return; _root.Children.Remove(_velo); _velo = null; }
+
+    /// <summary>La finestra di Forma: esci a sinistra, azione a destra. Esc annulla, Invio conferma.</summary>
+    /// <param name="fatto">Fa la cosa. Restituisce cosa manca, o null se è andata.</param>
+    void Finestra(string titolo, FrameworkElement[] campi, bool nuovo, Func<string?> fatto, Action? elimina, string? avviso = null)
+    {
+        Chiudi(); var errore = Tx("", 13, B("StudioDangerInkBrush"), wrap: true); errore.Visibility = Visibility.Collapsed;
+        void Dico(string t) { errore.Text = t; errore.Visibility = Visibility.Visible; }
+        void Vai() { if (fatto() is { } manca) Dico(manca); }
+        var sinistra = Row(8, Mattoni.Tasto("Annulla", "UndoButtonStyle", Chiudi));
+        if (elimina is not null)
+        {
+            bool sicuro = false; var del = K("Elimina", "DeleteButtonStyle"); sinistra.Children.Add(del);
+            del.Click += (_, _) => { if (sicuro) { Chiudi(); elimina(); return; } sicuro = true; del.Content = "Elimina davvero"; del.Style = S("DangerButtonStyle"); if (avviso is not null) Dico(avviso); };
+        }
+        var corpo = Col(16, [Tx(titolo, 20, w: 600), .. campi, errore, Sides(sinistra, Mattoni.Tasto(nuovo ? "Aggiungi" : "Fatto", nuovo ? "StudioAccentButtonStyle" : "DoneButtonStyle", Vai)).At(g => g.Margin = new(0, 8, 0, 0))]);
+        var box = Box(corpo, B("StudioWindowBrush"), 16, T(24), B("StudioWindowLineBrush")); box.Width = 440; box.HorizontalAlignment = HorizontalAlignment.Center; box.VerticalAlignment = VerticalAlignment.Center;
+        _velo = new Grid { Background = B("StudioOverlayBrush"), TabFocusNavigation = KeyboardNavigationMode.Cycle, Children = { box } }; Grid.SetRowSpan(_velo, 2); _root.Children.Add(_velo);
+        _velo.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Chiudi(); } else if (e.Key == Windows.System.VirtualKey.Enter && e.OriginalSource is TextBox) { e.Handled = true; Vai(); } };
+        if (campi.OfType<StackPanel>().SelectMany(s => s.Children).OfType<TextBox>().FirstOrDefault() is not { } primo) return;
+        primo.TextChanged += (_, _) => errore.Visibility = Visibility.Collapsed; primo.Loaded += (_, _) => { primo.Focus(FocusState.Programmatic); primo.Select(primo.Text.Length, 0); };
+    }
+    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200 }; BoxLook.Apply(t.Resources); AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
+
+    void FinestraObiettivo(Obiettivo? o)
+    {
+        var (campo, nome) = CampoNome(o?.Nome ?? ""); var fine = new CampoGiorno("Da finire entro", o?.Fine ?? Dati.Oggi.AddMonths(2)); int n = o is null ? 0 : Dati.Di(o.Id).Length;
+        Finestra(o is null ? "Nuovo obiettivo" : "Modifica obiettivo", [campo, fine], o is null, () =>
+        {
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); _vista = Vista.Obiettivi; int id = Dati.Metti(new Obiettivo(o?.Id ?? 0, t, fine.Giorno)); Apri(id); return null;
+        }, o is null ? null : () => Dati.Togli(o), n == 0 ? null : n == 1 ? "Si elimina anche il suo step." : $"Si eliminano anche i suoi {n} step.");
+    }
+
+    void FinestraStep(Step? s)
+    {
+        var (campo, nome) = CampoNome(s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi; int di = s?.Obiettivo ?? Aperto!.Id;
+        var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }; foreach (var o in tutti) combo.Items.Add(new ComboBoxItem { Content = o.Nome }); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di); AutomationProperties.SetName(combo, "Obiettivo");
+        // un nuovo step comincia il giorno dopo l'ultimo dell'obiettivo, se è ancora da venire
+        var ultimo = Dati.Di(di).Select(x => x.Al).DefaultIfEmpty(oggi).Max(); var da = s?.Dal ?? (ultimo > oggi ? ultimo.AddDays(1) : oggi.AddDays(1));
+        var dal = new CampoGiorno("Dal", da); var al = new CampoGiorno("Al", s?.Al ?? da.AddDays(2)); int durata = al.Giorno.DayNumber - dal.Giorno.DayNumber;
+        dal.Scelto += () => al.Giorno = dal.Giorno.AddDays(durata); al.Scelto += () => { if (al.Giorno < dal.Giorno) dal.Giorno = al.Giorno; durata = al.Giorno.DayNumber - dal.Giorno.DayNumber; };
+        var avviso = Mattoni.Interruttore("Avvisami la mattina in cui inizia", s?.Avviso ?? true, _ => { });
+        Finestra(s is null ? "Nuovo step" : "Modifica step", [campo, Col(6, Tx("Obiettivo", 13), combo), Mattoni.Colonne([-1, -1], 12, dal, al), avviso], s is null, () =>
+        {
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); Dati.Metti(new Step(s?.Id ?? 0, tutti[Math.Max(0, combo.SelectedIndex)].Id, t, dal.Giorno, al.Giorno, s?.Fatto ?? false, avviso.IsOn)); return null;
+        }, s is null ? null : () => Dati.Togli(s));
+    }
+
+    async Task Dico(string titolo, string testo) { try { await new Ask { XamlRoot = _root.XamlRoot, Title = titolo, Content = new TextBlock { Text = testo, TextWrapping = TextWrapping.Wrap }, CloseButtonText = "Chiudi" }.ShowAsync(); } catch (Exception e) { App.Log("Domanda: " + e.Message); } }
+}

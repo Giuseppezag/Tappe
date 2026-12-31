@@ -1,0 +1,137 @@
+using Microsoft.UI.Input; using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Automation; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using Microsoft.UI.Xaml.Shapes; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
+using static TappeApp.P;
+namespace TappeApp;
+
+/// <summary>I pezzi di Forma che Tappe usa in più schermate, coi colori della fase.</summary>
+static class Mattoni
+{
+    public static Brush Tinta(Fase f, Brush fare) => f switch { Fase.Fatto => Forma.Green, Fase.Corso => B("StudioStopBrush"), Fase.Ritardo => Forma.Red, _ => fare };
+    static string Faccia(Fase f) => f switch { Fase.Fatto => "Done", Fase.Corso => "Stop", _ => "Danger" };
+    /// <summary>Fondo, bordo e scritta di un blocco: gli stessi delle schede in alto.</summary>
+    public static (Brush Fondo, Brush Bordo, Brush Scritta) Blocco(Fase f) => f == Fase.Fare ? (B("StudioWindowLineBrush"), B("StudioWindowEdgeBrush"), Forma.Text) : (B($"Studio{Faccia(f)}FaceBrush"), B($"Studio{Faccia(f)}EdgeBrush"), B($"Studio{Faccia(f)}InkBrush"));
+
+    /// <summary>Casella di spunta di Video Creator Studio: cerchio da 18 che dice anche lo stato.</summary>
+    public static Grid Cerchio(Fase f)
+    {
+        var c = Tinta(f, Forma.LineStrong); var g = new Grid { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center, Children = { new Ellipse { Fill = f == Fase.Fatto ? c : Forma.Transparent, Stroke = c, StrokeThickness = 1.5 } } };
+        if (f == Fase.Fatto) g.Children.Add(Ic("\uE73E", 10, C("000000")).At(x => x.HorizontalAlignment = HorizontalAlignment.Center)); return g;
+    }
+    public static Button Spunta(Step s)
+    {
+        var b = new Button { Style = S("FlatButtonStyle"), Content = Cerchio(Dati.Fase(s)), Width = 34, Height = 34, MinWidth = 0, MinHeight = 0, Padding = T(0), Margin = new(-8, 0, 0, 0), CornerRadius = new(17), Background = Forma.Transparent, BorderThickness = T(0), VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(b, (s.Fatto ? "Riapri " : "Segna come fatto ") + s.Nome); b.Click += (_, _) => Dati.Metti(s with { Fatto = !s.Fatto }); return b;
+    }
+    /// <summary>Un trattino per ogni step; se sono tanti si stringono per stare nello spazio.</summary>
+    public static StackPanel Trattini(IEnumerable<Step> step, double spazio)
+    {
+        var l = step.ToArray(); double w = l.Length == 0 ? 0 : Math.Clamp((spazio - 4 * (l.Length - 1)) / l.Length, 2, 24), gap = l.Length * 6 > spazio ? 1 : 4;
+        return Row(gap, [.. l.Select(s => (UIElement)new Rectangle { Width = w, Height = 4, RadiusX = 2, RadiusY = 2, Fill = Tinta(Dati.Fase(s), Forma.Line) })]);
+    }
+    /// <summary>Tasti vicini uniti in una striscia. La voce senza testo è larga 40, come i tasti della finestra.</summary>
+    public static Button Voce(string testo, string segno, string nome, Action go, bool attiva = true)
+    {
+        var b = Strip.Item(testo, segno, -1, false, go); if (testo.Length == 0) { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, nome); } AutomationProperties.SetName(b, nome); b.IsEnabled = attiva; return b;
+    }
+    public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
+    /// <summary>Il nome di uno step, che si clicca per modificarlo.</summary>
+    public static Button Nome(string testo, double size, int peso, Brush c, Action go)
+    {
+        var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = testo, FontSize = size, FontWeight = W(peso), TextTrimming = TextTrimming.CharacterEllipsis }, Foreground = c, Background = Forma.Transparent, BorderThickness = T(0), MinWidth = 0, MinHeight = 0, Height = 34, Padding = T(8, 0), Margin = new(-8, 0, 0, 0), CornerRadius = new(9), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(b, "Modifica " + testo); ToolTipService.SetToolTip(b, testo); b.Click += (_, _) => go(); return b;
+    }
+    public static StackPanel Numero(string sopra, string valore, bool puntini, UIElement sotto) => Col(4, St(sopra, "SectionLabelStyle"), St(valore, puntini ? "DotNumeralStyle" : "BigNumberStyle").At(t => { t.FontSize = 32; t.LineHeight = 34; }), sotto);
+    public static ToggleSwitch Interruttore(string nome, bool acceso, Action<bool> go) { var t = new ToggleSwitch { Header = nome, OnContent = "", OffContent = "", IsOn = acceso, VerticalAlignment = VerticalAlignment.Center }; t.Toggled += (_, _) => go(t.IsOn); return t; }
+    public static Grid Colonne(double[] w, double gap, params FrameworkElement[] x) { var g = new Grid { ColumnSpacing = gap }; for (int i = 0; i < x.Length; i++) { g.ColumnDefinitions.Add(new() { Width = w[i] < 0 ? new(1, GridUnitType.Star) : w[i] == 0 ? GridLength.Auto : new(w[i]) }); Grid.SetColumn(x[i], i); g.Children.Add(x[i]); } return g; }
+}
+
+/// <summary>
+/// Il blocco di uno step sulla linea del tempo. In Forma non c'era: colori e angoli sono quelli delle schede in alto.
+/// Si trascina per spostarlo, si tirano i bordi per allungarlo; da tastiera frecce e Invio.
+/// </summary>
+sealed class Blocco : ContentControl
+{
+    readonly Border _box; readonly TextBlock _testo = Mono("", 11); readonly Rectangle _a = Riga(HorizontalAlignment.Left), _b = Riga(HorizontalAlignment.Right);
+    Presa _presa; double _x0; int _n; bool _giu, _mosso;
+    /// <summary>Quanto è largo un giorno adesso.</summary>
+    public Func<double> Giorno = () => 1;
+    /// <summary>Mentre si trascina: presa e giorni.</summary>
+    public Action<Presa, int>? Prova; public Action<Presa, int>? Lascia; public Action? Annulla; public Action? Apri;
+
+    public Blocco()
+    {
+        _testo.HorizontalAlignment = HorizontalAlignment.Center; Height = 32; MinWidth = 4; IsTabStop = true; UseSystemFocusVisuals = true; HorizontalContentAlignment = HorizontalAlignment.Stretch; VerticalContentAlignment = VerticalAlignment.Stretch;
+        Content = _box = new Border { CornerRadius = new(9), BorderThickness = T(1), Child = new Grid { Children = { _testo, _a, _b } } };
+    }
+    static Rectangle Riga(HorizontalAlignment h) => new() { Width = 1, Height = 12, Opacity = .55, HorizontalAlignment = h, VerticalAlignment = VerticalAlignment.Center, Margin = T(3, 0), IsHitTestVisible = false };
+    public void Mostra(Fase f, string testo, double largo)
+    {
+        var (fondo, bordo, scritta) = Mattoni.Blocco(f); Width = Math.Max(4, largo); _box.Background = fondo; _box.BorderBrush = bordo; _testo.Foreground = _a.Fill = _b.Fill = scritta; _testo.Text = largo >= 48 ? testo : "";
+        _a.Visibility = _b.Visibility = largo >= 14 ? Visibility.Visible : Visibility.Collapsed; _box.CornerRadius = new(Math.Min(9, largo / 2));
+    }
+    Presa Dove(double x) { double z = Math.Min(8, ActualWidth / 4); return x < z ? Presa.Inizio : x > ActualWidth - z ? Presa.Fine : Presa.Sposta; }
+    void Mano(Presa p) => ProtectedCursor = InputSystemCursor.Create(p == Presa.Sposta ? InputSystemCursorShape.SizeAll : InputSystemCursorShape.SizeWestEast);
+
+    protected override void OnPointerPressed(PointerRoutedEventArgs e)
+    {
+        var p = e.GetCurrentPoint(this); if (!p.Properties.IsLeftButtonPressed) return; _presa = Dove(p.Position.X); _x0 = e.GetCurrentPoint(null).Position.X; _n = 0; _mosso = false; _giu = CapturePointer(e.Pointer); e.Handled = true;
+    }
+    protected override void OnPointerMoved(PointerRoutedEventArgs e)
+    {
+        if (!_giu) { Mano(Dove(e.GetCurrentPoint(this).Position.X)); return; }
+        double dx = e.GetCurrentPoint(null).Position.X - _x0; if (Math.Abs(dx) > 3) _mosso = true; int n = (int)Math.Round(dx / Math.Max(.1, Giorno())); if (n != _n) { _n = n; Prova?.Invoke(_presa, n); } e.Handled = true;
+    }
+    protected override void OnPointerReleased(PointerRoutedEventArgs e)
+    {
+        if (!_giu) return; _giu = false; ReleasePointerCapture(e.Pointer); e.Handled = true;
+        if (_n != 0) Lascia?.Invoke(_presa, _n); else if (!_mosso) Apri?.Invoke(); else Annulla?.Invoke();
+    }
+    protected override void OnPointerCaptureLost(PointerRoutedEventArgs e) { if (_giu) { _giu = false; Annulla?.Invoke(); } }
+    protected override void OnKeyDown(KeyRoutedEventArgs e)
+    {
+        if (e.Key is Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right) { e.Handled = true; Lascia?.Invoke(Presa.Sposta, e.Key == Windows.System.VirtualKey.Left ? -1 : 1); }
+        else if (e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space) { e.Handled = true; Apri?.Invoke(); }
+    }
+}
+
+/// <summary>Gli step di un obiettivo: a sinistra cerchio, nome e giorni, a destra i blocchi nel tempo con la linea di oggi.</summary>
+sealed class Linea : Grid
+{
+    const double Nomi = 340, Alta = 48, Testa = 28;
+    sealed record Riga(int Id, Canvas Pista, Blocco Blocco, TextBlock Quando);
+    readonly List<Riga> _righe = []; readonly Canvas _fondo = new() { IsHitTestVisible = false }, _date = new(); readonly DateOnly _da; readonly bool _mesi; Step[]? _prova;
+    int Giorni => _mesi ? 182 : 56; double Largo => Math.Max(0, ActualWidth - Nomi); double Px => Largo / Giorni;
+
+    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> apri, Action<int> fuoco)
+    {
+        _da = da; _mesi = mesi; ColumnDefinitions.Add(new() { Width = new(Nomi) }); ColumnDefinitions.Add(new()); RowDefinitions.Add(new() { Height = new(Testa) });
+        SetColumn(_date, 1); Children.Add(_date); SetColumn(_fondo, 1); SetRow(_fondo, 1); if (step.Length > 0) SetRowSpan(_fondo, step.Length); Children.Add(_fondo);
+        for (int i = 0; i < step.Length; i++)
+        {
+            var s = step[i]; RowDefinitions.Add(new() { Height = new(Alta) }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
+            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => apri(s)), quando); nome.Padding = new(0, 0, 16, 0); SetRow(nome, i + 1); Children.Add(nome);
+            var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
+            b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
+            b.Lascia = (p, n) => { _prova = null; fuoco(id); Dati.Cambia(Dati.Ora with { Step = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo) }); };
+            var pista = new Canvas { Children = { b } }; SetColumn(pista, 1); SetRow(pista, i + 1); Children.Add(pista); _righe.Add(new(id, pista, b, quando));
+        }
+        SizeChanged += (_, _) => Metti();
+    }
+    public void Fuoco(int id) => _righe.FirstOrDefault(r => r.Id == id)?.Blocco.Focus(FocusState.Programmatic);
+
+    void Metti()
+    {
+        double w = Largo, px = Px, h = _righe.Count * Alta; if (w <= 0) return; _fondo.Children.Clear(); _date.Children.Clear(); _date.Clip = new RectangleGeometry { Rect = new(0, 0, w, Testa) };
+        void Filo(double x, double largo, Brush c) { var r = new Rectangle { Width = largo, Height = h, Fill = c }; Canvas.SetLeft(r, x); _fondo.Children.Add(r); }
+        for (int i = 0; i < Giorni; i++)
+        {
+            var d = _da.AddDays(i); if (_mesi ? d.Day != 1 : d.DayOfWeek != DayOfWeek.Monday) continue; Filo(i * px, 1, Forma.Line);
+            var t = Mono(_mesi ? Dati.Mesi[d.Month - 1] : Dati.Breve(d), 12); Canvas.SetLeft(t, i * px + 6); Canvas.SetTop(t, 4); _date.Children.Add(t);
+        }
+        double oggi = (Dati.Oggi.DayNumber - _da.DayNumber + .5) * px; if (oggi >= 0 && oggi <= w) Filo(oggi - 1, 2, Forma.Orange);
+        foreach (var r in _righe)
+        {
+            var s = (_prova ?? Dati.Ora.Step).FirstOrDefault(x => x.Id == r.Id); if (s is null) continue; int n = s.Al.DayNumber - s.Dal.DayNumber + 1; r.Pista.Clip = new RectangleGeometry { Rect = new(0, 0, w, Alta) };
+            Canvas.SetLeft(r.Blocco, (s.Dal.DayNumber - _da.DayNumber) * px); r.Blocco.Mostra(Dati.Fase(s), n + " g", n * px); r.Quando.Text = Dati.Dal_Al(s); r.Quando.Foreground = Dati.Fase(s) == Fase.Ritardo ? B("StudioDangerInkBrush") : Forma.Muted;
+        }
+    }
+}

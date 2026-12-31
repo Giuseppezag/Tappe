@@ -1,0 +1,16 @@
+{
+ "fonts": [
+  {
+   "font_style": "normal",
+   "font_weight": 700,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Doto-Bold.ttf"
+  },
+  {
+   "font_style": "normal",
+   "font_weight": 800,
+   "font_stretch": "normal",
+   "family_name": "ms-appx:///Assets/Fonts/Doto-ExtraBold.ttf"
+  }
+ ]
+}

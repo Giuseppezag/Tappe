@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><OutputType>WinExe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>latest</LangVersion>
+    <AssemblyName>Tappe</AssemblyName><RootNamespace>TappeApp</RootNamespace><Version>1.0.0</Version><Company>Giuseppe Zagaria</Company><Product>Tappe</Product>
+    <NoWarn>$(NoWarn);CS8618;Uno0001;NU1701;CS0169;CS0649;CS0067;CS0108</NoWarn>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)'==''">linux-x64</RuntimeIdentifier>
+    <ApplicationIcon>Assets/Tappe.ico</ApplicationIcon><InvariantGlobalization>false</InvariantGlobalization><SatelliteResourceLanguages>it</SatelliteResourceLanguages>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Uno.WinUI" Version="6.7.462" />
+    <PackageReference Include="Uno.Fonts.Fluent" Version="2.10.1" />
+    <PackageReference Include="Uno.WinUI.Runtime.Skia.X11" Version="6.7.462" Condition="$(RuntimeIdentifier.StartsWith('linux'))" />
+    <PackageReference Include="Uno.WinUI.Runtime.Skia.Win32" Version="6.7.462" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.0" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
+  </ItemGroup>
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))"><DefineConstants>$(DefineConstants);FINESTRE</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Content Include="Assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
