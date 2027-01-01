@@ -27,7 +27,7 @@ static class Stile
 
     sealed record Misure(Dictionary<string, double> N, Dictionary<string, string> C) { public static readonly Misure Vuote = new([], []); }
     /// <param name="Altra">La variante, se non è quella di Tappe.</param>
-    sealed record Scelta(string? Altra, Misure Sua, Misure Nata, Dictionary<string, double> Diff, string? Colore, string? Spento, string? Scritta, string? Inchiostro, string? Conferma, string? ConfermaScritta);
+    sealed record Scelta(string? Altra, Misure Sua, Misure Nata, Dictionary<string, double> Diff, string? Colore, string? Spento, string? Scritta, string? Inchiostro, string? Conferma, string? ConfermaScritta, Dictionary<string, string> Pezzi);
     static Dictionary<string, Scelta> _ora = []; static (DateTime, DateTime) _visti; static DispatcherTimer? _timer;
 
     public static void Avvia() { Leggi(); _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; _timer.Tick += (_, _) => { if (Quando() != _visti && Leggi()) Cambiato?.Invoke(); }; _timer.Start(); }
@@ -51,14 +51,14 @@ static class Stile
             {
                 var id = s.GetProperty("id").GetString()!; if (!Nate.TryGetValue(id, out var nata)) continue; var qui = $"{id} | Tappe | {nata}"; // interruttore spento: il suo design, se è stato modificato in Forma, se no com'è nata
                 if ((tiene.Contains(qui) ? r.TryGetProperty("design_per_app", out var per) && per.TryGetProperty(qui, out var suo) ? suo.GetString() : null : s.GetProperty("scelta").GetString()) is not { } scelta) continue;
-                var diff = new Dictionary<string, double>(); string? colore = null, spento = null, scritta = null, inchiostro = null, conferma = null, confermaScritta = null; var baseId = scelta;
+                var diff = new Dictionary<string, double>(); var pezzi = new Dictionary<string, string>(); string? colore = null, spento = null, scritta = null, inchiostro = null, conferma = null, confermaScritta = null; var baseId = scelta;
                 if (scelta.StartsWith("Tua | "))
                 {
                     int n = int.Parse(scelta[6..]); var mia = r.GetProperty("versioni_mie").EnumerateArray().First(x => x.GetProperty("id").GetString() == id && x.GetProperty("numero").GetInt32() == n); baseId = mia.GetProperty("parte_da").GetString()!;
                     foreach (var p in mia.GetProperty("misure_prima_e_dopo").EnumerateObject()) diff[p.Name] = p.Value[1].GetDouble() - p.Value[0].GetDouble();
-                    string? T(string k) => mia.TryGetProperty(k, out var v) ? v.GetString() : null; (colore, spento, scritta) = (T("colore"), T("fondo_da_spento"), T("scritta_da_spento")); (inchiostro, conferma, confermaScritta) = (T("colore_scritta"), T("conferma_fondo"), T("conferma_scritta"));
+                    string? T(string k) => mia.TryGetProperty(k, out var v) ? v.GetString() : null; (colore, spento, scritta) = (T("colore"), T("fondo_da_spento"), T("scritta_da_spento")); (inchiostro, conferma, confermaScritta) = (T("colore_scritta"), T("conferma_fondo"), T("conferma_scritta")); if (mia.TryGetProperty("pezzi", out var pz) && pz.ValueKind == JsonValueKind.Object) foreach (var q in pz.EnumerateObject()) if (q.Value.GetString() is { } tinta) pezzi[q.Name] = tinta;
                 }
-                var nome = Solo(baseId); nuove[id] = new(nome == nata ? null : nome, varianti.GetValueOrDefault(id + " | " + nome) ?? Misure.Vuote, varianti.GetValueOrDefault(id + " | " + nata) ?? Misure.Vuote, diff, colore, spento, scritta, inchiostro, conferma, confermaScritta);
+                var nome = Solo(baseId); nuove[id] = new(nome == nata ? null : nome, varianti.GetValueOrDefault(id + " | " + nome) ?? Misure.Vuote, varianti.GetValueOrDefault(id + " | " + nata) ?? Misure.Vuote, diff, colore, spento, scritta, inchiostro, conferma, confermaScritta, pezzi);
             }
             _ora = nuove; _visti = quando; return true;
         }
@@ -80,6 +80,31 @@ static class Stile
     static Brush Scura(Color c) => C(.299 * c.R + .587 * c.G + .114 * c.B > 110 ? "151619" : "EDEDEB");
     static readonly Dictionary<string, string> Nomi = new() { ["Arancione"] = "FF6B1A", ["Grigio scuro"] = "18181A", ["Grigio"] = "2C2C30", ["Bianco"] = "EDEDEB", ["Verde"] = "32D74B", ["Giallo"] = "FFD60A", ["Rosso"] = "FF453A", ["Canale"] = "F2B705" };
     static Color Hex(string s) { var h = Nomi.GetValueOrDefault(s) ?? s.TrimStart('#'); uint n = Convert.ToUInt32(h, 16); return Color.FromArgb(h.Length == 8 ? (byte)(n >> 24) : (byte)255, (byte)(n >> 16), (byte)(n >> 8), (byte)n); }
+
+    /// <summary>Il colore scelto in Forma per un pezzo: Pezzo("scelta", "Accesa", "fondo"). Null = il suo.</summary>
+    static SolidColorBrush? Pezzo(string id, string pezzo, string tinta) => _ora.TryGetValue(id, out var s) && s.Pezzi.TryGetValue(pezzo + "|" + tinta, out var c) ? new SolidColorBrush(Hex(c)) : null;
+    static bool Viva(Color c) => Math.Max(c.R, Math.Max(c.G, c.B)) - Math.Min(c.R, Math.Min(c.G, c.B)) > 40;
+    static Brush Anello(Color c) => Viva(c) ? new SolidColorBrush(Color.FromArgb(255, (byte)(c.R * .64), (byte)(c.G * .64), (byte)(c.B * .64))) : B("StudioPickEdgeBrush");
+    static void Icone(DependencyObject o, Brush c) { if (o is FontIcon i) { i.Foreground = c; return; } for (int n = VisualTreeHelper.GetChildrenCount(o), k = 0; k < n; k++) Icone(VisualTreeHelper.GetChild(o, k), c); }
+    /// <summary>I colori di un tasto o di una voce, pezzo per pezzo. Restituisce la scritta, se cambia.</summary>
+    static Brush? Dipingi(Button b, string id, string pezzo, bool anello, bool fondo = true)
+    {
+        Brush? su = Pezzo(id, pezzo, "scritta"); if (fondo && Pezzo(id, pezzo, "fondo") is { } f) { b.Background = f; if (anello) b.BorderBrush = Anello(f.Color); su ??= Scura(f.Color); foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources["ButtonBackground" + q] = f; }
+        if (fondo && Pezzo(id, pezzo, "bordo") is { } e) b.BorderBrush = e; if (su is not null) { b.Foreground = su; foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources["ButtonForeground" + q] = su; }
+        if (Pezzo(id, pezzo, "icona") is { } i) { if (b.IsLoaded) Icone(b, i); else b.Loaded += (_, _) => Icone(b, i); } return su;
+    }
+    /// <summary>La cornice di una striscia.</summary>
+    public static Strip Cornice(Strip s, string id) { s.Background = Pezzo(id, "Cornice", "fondo") ?? B("StudioPickBoxBrush"); s.BorderBrush = Pezzo(id, "Cornice", "bordo") ?? B("StudioPickEdgeBrush"); return s; }
+    /// <summary>Una voce di lato, accesa o spenta.</summary>
+    public static Button Voce(Button b, string id, bool accesa) { Dipingi(b, id, accesa ? "Accesa" : "Spente", false); return b; }
+    /// <summary>I colori di una scheda con avanzamento che non cambiano da un momento all'altro: le due barre e i tre cerchi.</summary>
+    public static void SchedaNata(Microsoft.UI.Xaml.Shapes.Rectangle vuota, Microsoft.UI.Xaml.Shapes.Rectangle piena, IEnumerable<(string Stato, Grid Cerchio)> cerchi)
+    {
+        if (Pezzo("schede", "Barra vuota", "fondo") is { } v) { vuota.Fill = v; vuota.Opacity = 1; } if (Pezzo("schede", "Barra piena", "fondo") is { } p) piena.Fill = p;
+        foreach (var (stato, g) in cerchi) { if (Pezzo("schede", stato, "pallino") is { } c) foreach (var e in g.Children.OfType<Microsoft.UI.Xaml.Shapes.Ellipse>()) { e.Stroke = c; if (stato == "Fatto") e.Fill = c; } if (Pezzo("schede", stato, "icona") is { } i) foreach (var x in g.Children.OfType<FontIcon>()) x.Foreground = i; }
+    }
+    /// <summary>Fondo e scritta di una scheda secondo a che punto è. Va chiamata dopo Strip.Stage, che rimette i suoi.</summary>
+    public static void Scheda(Button b, string stato, bool aperta, params TextBlock[] scritte) { var su = Dipingi(b, "schede", stato, true, aperta); foreach (var t in scritte) if (su is null) t.ClearValue(TextBlock.ForegroundProperty); else t.Foreground = su; }
 
     // ───────── Come si mette ─────────
 
@@ -110,6 +135,7 @@ static class Stile
         {
             Brush su = new SolidColorBrush(Hex(penna)); b.Foreground = su; foreach (var p in new[] { "Button", "AccentButton" }) foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources[p + "Foreground" + q] = su;
         }
+        if (id == "tasto-significato" && s.Altra is null) Dipingi(b, id, stile switch { "DoneButtonStyle" => "Fatto", "UndoButtonStyle" => "Annulla", _ => "Sistema" }, true); // pezzo per pezzo
         if (s.Spento is not null || s.Scritta is not null || rifatto)
         {
             Brush? sf = s.Spento is { } x ? new SolidColorBrush(Hex(x)) : null, ss = s.Scritta is { } y ? new SolidColorBrush(Hex(y)) : null; var (f, t) = (b.Background, b.Foreground);
@@ -129,7 +155,8 @@ static class Stile
     /// <summary>Tasti uniti («tasti-vicini») o una scelta fra poche voci («scelta»).</summary>
     public static Strip Striscia(Strip s, string id)
     {
-        if (!_ora.ContainsKey(id)) return s; s.Round = Mis(id, "angoli", 9); double alto = Diff(id, "alto"), testo = Diff(id, "testo"), lati = Diff(id, "lati"); foreach (var b in s.Children.OfType<Button>()) Uno(b, id, alto, testo, lati); return s;
+        if (!_ora.ContainsKey(id)) return s; s.Round = Mis(id, "angoli", 9); double alto = Diff(id, "alto"), testo = Diff(id, "testo"), lati = Diff(id, "lati"); foreach (var b in s.Children.OfType<Button>()) Uno(b, id, alto, testo, lati);
+        if (_ora[id].Pezzi.Count > 0) { Cornice(s, id); foreach (var b in s.Children.OfType<Button>()) { void Veste() => Dipingi(b, id, id == "tasti-vicini" ? "Tasti" : Strip.GetOn(b) ? "Accesa" : "Spente", false); Veste(); b.RegisterPropertyChangedCallback(Strip.OnProperty, (_, _) => b.DispatcherQueue.TryEnqueue(Veste)); } } return s;
     }
     static void Uno(Button b, string id, double alto, double testo, double lati)
     {
@@ -141,7 +168,7 @@ static class Stile
     public static Border Riquadro(Border b, string id)
     {
         if (!_ora.ContainsKey(id)) return b; b.CornerRadius = new(Mis(id, "angoli", b.CornerRadius.TopLeft)); double d = Diff(id, "margine"); if (d != 0 && b.Padding.Left > 0) b.Padding = new(Math.Max(0, b.Padding.Left + d), Math.Max(0, b.Padding.Top + d), Math.Max(0, b.Padding.Right + d), Math.Max(0, b.Padding.Bottom + d));
-        if (Tinta(id, "fondo") is { } f) b.Background = f; if (_ora[id].Altra is not null) { bool con = _ora[id].Sua.C.ContainsKey("bordo"); b.BorderThickness = T(con ? 1 : 0); b.BorderBrush = con ? Tinta(id, "bordo") : null; } return b;
+        if (Tinta(id, "fondo") is { } f) b.Background = f; if (_ora[id].Altra is not null) { bool con = _ora[id].Sua.C.ContainsKey("bordo"); b.BorderThickness = T(con ? 1 : 0); b.BorderBrush = con ? Tinta(id, "bordo") : null; } if (Pezzo(id, "Riquadro", "fondo") is { } pf) b.Background = pf; if (Pezzo(id, "Riquadro", "bordo") is { } pb) b.BorderBrush = pb; return b;
     }
     /// <summary>Una scritta: grandezza e colore.</summary>
     public static TextBlock Scritta(TextBlock t, string id)

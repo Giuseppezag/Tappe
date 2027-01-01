@@ -48,3 +48,6 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 
 ## Dalla 1.1.6
 - «Da fare» ha una barra: Tutte, Oggi, Completate. «Importanti» scartata da Giuseppe. Completate mostra tutto il fatto, per giorno, 30 giorni alla volta.
+
+## Dalla 1.1.7
+- Segue i colori scelti pezzo per pezzo in Forma (`pezzi`): tasti con un significato, schede (fondo, scritta, cerchio, barre, cornice), voci di lato, scelta fra poche voci, tasti affiancati, e fondo e bordo dei riquadri (`Stile.Pezzo`).
