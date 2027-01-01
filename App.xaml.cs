@@ -18,6 +18,7 @@ public partial class App : Application
 #if FINESTRE
             Resources = Stili.Leggi();
 #endif
+            if (Program.Veloce) { Stile.Avvia(); new FinestraVeloce(() => Environment.Exit(0)).Mostra(); return; }
             Window = new MainWindow(); Window.Activate(); Log($"Aperta, versione {Aggiorna.Now}"); Pronta();
         }
         catch (Exception e) { Log("Finestra: " + e); throw; }

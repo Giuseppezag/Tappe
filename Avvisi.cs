@@ -12,12 +12,13 @@ static class Avvisi
     /// <summary>Cosa dire oggi: null se niente.</summary>
     public static (string Titolo, string[] Righe)? Testo(Tutto t, bool mattino)
     {
-        var oggi = Dati.Oggi; var aperti = Dati.InOrdine(t.Step.Where(s => !s.Fatto && s.Dal <= oggi)).ToArray();
+        var oggi = Dati.Oggi; var aperti = Dati.InOrdine(t.Step.Where(s => s.Datato && !s.Fatto && s.Dal <= oggi)).ToArray();
         if (!mattino) aperti = [.. aperti.Where(s => s.Dal == oggi && s.Avviso)];
-        if (aperti.Length == 0) return null;
+        var ripetute = mattino ? t.Step.Where(s => Dati.Tocca(s, oggi) && !Dati.FattaIl(s, oggi)).ToArray() : []; bool rivedi = mattino && oggi.DayOfWeek == DayOfWeek.Sunday && t.Obiettivi.Length > 0; int quante = aperti.Length + ripetute.Length;
+        if (quante == 0) return rivedi ? ("Oggi c'è la revisione", ["Guarda la settimana che viene e scegli le priorità."]) : null;
         string Nome(Step s) => s.Nome + (s.Al < oggi ? ", in ritardo" : s.Al == oggi ? ", da finire oggi" : s.Dal == oggi ? ", inizia oggi" : "");
-        var righe = aperti.OrderBy(s => s.Al).Select(Nome).ToArray(); // Windows mostra poche righe
-        return (mattino ? aperti.Length == 1 ? "Oggi hai uno step" : $"Oggi hai {aperti.Length} step" : aperti.Length == 1 ? "Oggi inizia uno step" : $"Oggi iniziano {aperti.Length} step",
+        var righe = aperti.OrderBy(s => s.Al).Select(Nome).Concat(ripetute.Select(s => s.Nome)).ToArray(); // Windows mostra poche righe
+        return (mattino ? (quante == 1 ? "Oggi hai una cosa" : $"Oggi hai {quante} cose") + (rivedi ? " e la revisione" : "") : aperti.Length == 1 ? "Oggi inizia uno step" : $"Oggi iniziano {aperti.Length} step",
             righe.Length <= 3 ? righe : [righe[0], righe[1], $"e altri {righe.Length - 2}"]);
     }
 
@@ -54,12 +55,13 @@ static class Avvisi
     public static void Resta(bool aspetta)
     {
         using var solo = new Mutex(false, @"Local\Tappe.Avvisi"); try { if (!solo.WaitOne(aspetta ? 10000 : 0)) return; } catch (AbandonedMutexException) { }
-        var me = Environment.ProcessPath!; var mia = File.GetLastWriteTimeUtc(me);
-        while (true)
+        var me = Environment.ProcessPath!; var mia = File.GetLastWriteTimeUtc(me); Task avviso = Task.CompletedTask;
+        Scorciatoia.Ascolta(() => { Dati.LeggiScelte(); if (Dati.Scelte.Veloce) Scorciatoia.Apri(me); }, () =>
         {
-            Dati.LeggiScelte(); if (!Dati.Scelte.Avvio) return; Controlla(); Thread.Sleep(30000);
-            try { if (!File.Exists(me)) continue; if (File.GetLastWriteTimeUtc(me) != mia) { Process.Start(new ProcessStartInfo(me, "--avvisi --riaperta") { UseShellExecute = false }); return; } } catch (Exception e) { App.Log("Avvisi: " + e.Message); }
-        }
+            Dati.LeggiScelte(); if (!Dati.Scelte.Avvio) return false; if (avviso.IsCompleted) avviso = Task.Run(Controlla);
+            try { if (File.Exists(me) && File.GetLastWriteTimeUtc(me) != mia) { Process.Start(new ProcessStartInfo(me, "--avvisi --riaperta") { UseShellExecute = false }); return false; } } catch (Exception e) { App.Log("Avvisi: " + e.Message); }
+            return true;
+        });
     }
     /// <summary>Mette o toglie l'avvio con Windows e accende subito la copia senza finestra.</summary>
     public static void Avvio(bool acceso)

@@ -6,6 +6,8 @@ using Uno.UI.Hosting;
 namespace TappeApp;
 public static class Program
 {
+    /// <summary>Questa copia apre solo la scrittura veloce.</summary>
+    public static bool Veloce { get; private set; }
 #if FINESTRE
     [DllImport("Microsoft.ui.xaml.dll")] static extern void XamlCheckProcessRequirements();
 #endif
@@ -13,13 +15,17 @@ public static class Program
     public static void Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => App.Log("Errore: " + e.ExceptionObject);
+        Veloce = args.Contains("--veloce");
 #if FINESTRE
         if (args.Contains("--disinstalla")) { Installa.Togli(); return; }
         if (args.Contains("--avvisi")) { Avvisi.Resta(args.Contains("--riaperta")); return; }
         if (args.Contains("--prova-avviso")) { Avvisi.Manda("Prova di Tappe", ["Se leggi questo, gli avvisi funzionano."]); return; }
-        Installa.Avvia();
+        if (!Veloce) Installa.Avvia();
         // Una finestra sola: due insieme si coprirebbero i salvataggi. Dopo un aggiornamento si aspetta che la vecchia si chiuda.
-        using var sola = new Mutex(false, @"Local\Tappe.Finestra"); try { if (!sola.WaitOne(args.Contains("--riaperta") ? 10000 : 0)) { Installa.Davanti(); return; } } catch (AbandonedMutexException) { }
+        using var sola = new Mutex(false, Veloce ? @"Local\Tappe.ScritturaVeloce" : @"Local\Tappe.Finestra"); try { if (!sola.WaitOne(args.Contains("--riaperta") ? 10000 : 0)) { if (!Veloce) Installa.Davanti(); return; } } catch (AbandonedMutexException) { }
+#endif
+#if !FINESTRE // prove su Linux, senza finestra
+        if (args.Contains("--prova-testi")) { while (Console.ReadLine() is { } r) Console.WriteLine(r + "  =>  " + (Capisci.Leggi(r) is { } x ? $"{x.Cosa.Nome} | {x.Etichetta}" : "niente")); Dati.Leggi(); Console.WriteLine("AVVISO " + (Avvisi.Testo(Dati.Guarda()!, true) is { } m ? m.Titolo + ": " + string.Join(" / ", m.Righe) : "nessuno")); return; }
 #endif
         try
         {

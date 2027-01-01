@@ -3,7 +3,9 @@ using static TappeApp.P;
 namespace TappeApp;
 public sealed partial class MainWindow : Window
 {
-    enum Vista { Oggi, Obiettivi, Calendario, Impostazioni }
+    enum Vista { Oggi, Obiettivi, Calendario, Impostazioni, Revisione, Proposta }
+    /// <summary>La scheda accesa: la revisione sta in Oggi, gli step proposti da Claude in Obiettivi.</summary>
+    Vista Scheda => _vista switch { Vista.Revisione => Vista.Oggi, Vista.Proposta => Vista.Obiettivi, var v => v };
     readonly Grid _root, _bar; readonly Strip _tabs = new(), _keys; readonly StackPanel _tools; readonly Grid _page = new();
     Vista _vista = Vista.Obiettivi; ScrollViewer? _scroll; DateOnly _giorno = Dati.Oggi, _mese, _da; int _fuoco;
     /// <summary>L'obiettivo aperto: l'ultimo guardato, o il primo.</summary>
@@ -17,8 +19,9 @@ public sealed partial class MainWindow : Window
         var right = Row(12, _tools, _keys); right.HorizontalAlignment = HorizontalAlignment.Right; right.VerticalAlignment = VerticalAlignment.Center; _tabs.HorizontalAlignment = HorizontalAlignment.Center;
         _bar = new Grid { BorderBrush = Forma.Line, BorderThickness = new(0, 0, 0, 1), Children = { Row(8, Img("segno", 26), Tx("TAPPE", 22, w: 700, f: Forma.Dot), Dot(7, Forma.Orange)), _tabs, right } }; _root.Children.Add(_bar); Grid.SetRow(_page, 1); _root.Children.Add(_page);
         Content = _root; CreaSchede(); Dati.Cambiato += Ridisegna; Stile.Cambiato += () => { Strumenti(); CreaSchede(); if (_velo is null) Ridisegna(); }; Dati.Problema += t => _ = Dico("Non ho salvato", t); Ridisegna(); Aggiorna.Start(); Tasti(); Unite();
+        Dati.Raccogli(); Scorciatoia.DaFinestra(this);
         if (problema is not null) _root.Loaded += (_, _) => _ = Dico("I tuoi obiettivi", problema);
-        var minuto = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; minuto.Tick += (_, _) => { if (!Dati.Scelte.Avvio) Avvisi.Controlla(); if (Dati.Oggi != _giorno && _velo is null) { _giorno = Dati.Oggi; Inizio(); Ridisegna(); } }; minuto.Start(); // a mezzanotte cambia «oggi»
+        var minuto = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) }; minuto.Tick += (_, _) => { if (!Dati.Scelte.Avvio) Avvisi.Controlla(); if (Dati.Oggi != _giorno && _velo is null) { _giorno = Dati.Oggi; Inizio(); Ridisegna(); } }; minuto.Start(); var coda = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; coda.Tick += (_, _) => { if (_velo is null) Dati.Raccogli(); }; coda.Start(); // a mezzanotte cambia «oggi»
         Avvisi.Avvio(Dati.Scelte.Avvio); try { if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter pr) { pr.Maximize(); pr.PreferredMinimumWidth = 1100; pr.PreferredMinimumHeight = 640; } } catch (Exception e) { App.Log("Finestra: " + e.Message); }
     }
 
@@ -76,7 +79,7 @@ public sealed partial class MainWindow : Window
     void Ridisegna() { Schede(); Pagina(_scroll?.VerticalOffset ?? 0); }
     void Pagina(double y)
     {
-        _linea = null; Mostra(_vista switch { Vista.Oggi when Aperto is not null => PaginaOggi(), Vista.Calendario => PaginaCalendario(), Vista.Impostazioni => PaginaImpostazioni(), _ when Aperto is { } o => PaginaObiettivo(o), _ => PaginaVuota() });
+        _linea = null; Mostra(_vista switch { Vista.Oggi => PaginaOggi(), Vista.Revisione => PaginaRevisione(), Vista.Proposta when PaginaProposta() is { } p => p, Vista.Calendario => PaginaCalendario(), Vista.Impostazioni => PaginaImpostazioni(), _ when Aperto is { } o => PaginaObiettivo(o), _ => PaginaVuota() });
         if (y > 0 && _scroll is { } s) { s.UpdateLayout(); s.ChangeView(null, y, null, true); }
         if (_fuoco != 0 && _linea is { } l) { int id = _fuoco; _fuoco = 0; l.Loaded += (_, _) => l.Fuoco(id); }
     }
@@ -110,7 +113,7 @@ public sealed partial class MainWindow : Window
         (int Fatti, int Tutti)[] conti = [Dati.ContoOggi, Dati.ContoObiettivi, Dati.ContoMese]; string[] vuote = ["oggi niente da fare", "ancora nessuno step", "nessuno step questo mese"];
         for (int i = 0; i < 3; i++)
         {
-            var (b, cerchi, testo, barra) = _schede[i]; var (fatti, tutti) = conti[i]; bool aperta = (Vista)i == _vista, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto;
+            var (b, cerchi, testo, barra) = _schede[i]; var (fatti, tutti) = conti[i]; bool aperta = (Vista)i == Scheda, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto;
             var f = fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare; foreach (var (fase, c) in cerchi) c.Visibility = fase == f ? Visibility.Visible : Visibility.Collapsed;
             testo.FontWeight = W(aperta ? 600 : 400); barra.Width = tutti == 0 ? 0 : Largo * fatti / tutti; Strip.Stage(b, aperta, corso, fatto);
             var conto = tutti == 0 ? vuote[i] : $"{fatti} su {tutti}"; AutomationProperties.SetName(b, $"{(Vista)i}, {conto}"); ToolTipService.SetToolTip(b, Dati.Maiuscola(conto));

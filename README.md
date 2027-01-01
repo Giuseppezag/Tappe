@@ -24,3 +24,12 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.0.4
 - Sistema grafico di Microsoft (WinUI 3) al posto di Uno. Si compila con `strumenti/pub.sh` del repository Forma. `Tappe.csproj` (Uno) resta solo per le prove su Linux.
 - `Stile.cs`: segue da sola i componenti scelti in Forma (`IPForma\FORMA\scelte.json` e `varianti.json`). Ogni pezzo nuovo va creato passando da li'.
+
+## Dalla 1.1.0 (1/1/2027, anteprima approvata da Giuseppe)
+- Uno step può stare senza obiettivo (`Obiettivo` 0), senza data (`Senza`: promemoria, resta finche' non e' fatto) o ripetersi (`Giorni`, un bit per giorno da lunedi'; `Volte` = i giorni in cui e' stato fatto). Chi si ripete non va mai in ritardo. `Datato` = ha i suoi giorni.
+- `Oggi.cs`: pagina Oggi e revisione della settimana. Oggi conta step da finire, ritardi e ripetizioni di oggi; i promemoria no.
+- `Capisci.cs`: legge «chiamare il tecnico venerdi'», «allenamento ogni giorno», «bolletta il 15 gennaio».
+- `Veloce.cs`: scrittura veloce con Ctrl + Alt + T. La combinazione la tiene la copia `--avvisi` o la finestra. Le cose scritte passano da `%LOCALAPPDATA%\Tappe\nuovi`, perche' i dati li salva solo la finestra.
+- `Claude.cs`, `Proposta.cs`: «Dividi con Claude» usa Claude Code con l'abbonamento, come Video Creator Studio, e si ferma prima dei crediti extra. Niente entra in Tappe senza che Giuseppe lo approvi.
+- Calendario: la fascia di un obiettivo c'e' solo nelle settimane in cui ha uno step o la sua data.
+- Prove su Linux: `TAPPE_CLAUDE` = un finto Claude, `--prova-testi` legge frasi da tastiera.

@@ -19,7 +19,7 @@ static class Mattoni
     public static Button Spunta(Step s)
     {
         var b = new Button { Style = S("FlatButtonStyle"), Content = Cerchio(Dati.Fase(s)), Width = 34, Height = 34, MinWidth = 0, MinHeight = 0, Padding = T(0), Margin = new(-8, 0, 0, 0), CornerRadius = new(17), Background = Forma.Transparent, BorderThickness = T(0), VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(b, (s.Fatto ? "Riapri " : "Segna come fatto ") + s.Nome); b.Click += (_, _) => Dati.Metti(Dati.Segna(s, !s.Fatto)); return b;
+        bool fatto = Dati.Chiuso(s); AutomationProperties.SetName(b, (fatto ? "Riapri " : "Segna come fatto ") + s.Nome); b.Click += (_, _) => Dati.Metti(Dati.Segna(s, !fatto)); return b;
     }
     /// <summary>Un trattino per ogni step; se sono tanti si stringono per stare nello spazio.</summary>
     public static StackPanel Trattini(IEnumerable<Step> step, double spazio)
