@@ -37,3 +37,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.1.1
 - I testi non si tagliano mai: vanno a capo, in tutte le pagine. Le pagine usano tutta la larghezza.
 - Righe degli elenchi (`DueRighe`): sopra la data e i tasti, sotto il nome. In Oggi si vedono tutti gli obiettivi senza un prossimo step, con Aggiungi step, Dividi con Claude e Modifica.
+
+## Dalla 1.1.3
+- Finestre larghe 760, con un campo grande per scrivere (fino a 1.000 caratteri): «Cosa vuoi ottenere» per gli obiettivi, «Cosa devi fare» per gli step.
+- Nelle righe resta scritto solo il tasto degli step; Dividi con Claude, Modifica ed Elimina sono icone (`Mattoni.ConClaude`, `Matita`, `Cestino`). Il cestino chiede conferma al primo clic.

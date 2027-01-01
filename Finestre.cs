@@ -47,29 +47,29 @@ public sealed partial class MainWindow
             bool sicuro = false; var del = K("Elimina", "DeleteButtonStyle"); sinistra.Children.Add(del);
             del.Click += (_, _) => { if (sicuro) { Chiudi(); elimina(); return; } sicuro = true; del.Content = "Elimina davvero"; del.Style = S("DangerButtonStyle"); Stile.Tasto(del, "DangerButtonStyle"); if (avviso is not null) Dico(avviso); };
         }
-        var corpo = Col(16, [Tx(titolo, 20, w: 600), .. campi, errore, Sides(sinistra, Mattoni.Tasto(nuovo ? "Aggiungi" : "Fatto", nuovo ? "StudioAccentButtonStyle" : "DoneButtonStyle", Vai)).At(g => g.Margin = new(0, 8, 0, 0))]);
-        var box = Box(corpo, B("StudioWindowBrush"), 16, T(24), B("StudioWindowLineBrush")); Stile.Riquadro(box, "domanda"); box.Width = 440; box.HorizontalAlignment = HorizontalAlignment.Center; box.VerticalAlignment = VerticalAlignment.Center;
+        var corpo = Col(20, [Tx(titolo, 24, w: 600), .. campi, errore, Sides(sinistra, Mattoni.Tasto(nuovo ? "Aggiungi" : "Fatto", nuovo ? "StudioAccentButtonStyle" : "DoneButtonStyle", Vai)).At(g => g.Margin = new(0, 8, 0, 0))]);
+        var box = Box(new ScrollViewer { Content = corpo, HorizontalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, B("StudioWindowBrush"), 16, T(32), B("StudioWindowLineBrush")); Stile.Riquadro(box, "domanda"); box.Width = 760; box.MaxHeight = Math.Max(300, _root.ActualHeight - 48); box.HorizontalAlignment = HorizontalAlignment.Center; box.VerticalAlignment = VerticalAlignment.Center;
         _velo = new Grid { Background = B("StudioOverlayBrush"), TabFocusNavigation = KeyboardNavigationMode.Cycle, Children = { box } }; Grid.SetRowSpan(_velo, 2); _root.Children.Add(_velo);
         _velo.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Chiudi(); } else if (e.Key == Windows.System.VirtualKey.Enter && e.OriginalSource is TextBox) { e.Handled = true; Vai(); } };
         if (campi.OfType<StackPanel>().SelectMany(s => s.Children).OfType<TextBox>().FirstOrDefault() is not { } primo) return;
         primo.TextChanged += (_, _) => errore.Visibility = Visibility.Collapsed; primo.Loaded += (_, _) => { primo.Focus(FocusState.Programmatic); primo.Select(primo.Text.Length, 0); };
     }
-    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200, TextWrapping = TextWrapping.Wrap }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); if (!double.IsNaN(t.Height)) { t.MinHeight = t.Height; t.Height = double.NaN; } AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
+    static (StackPanel Campo, TextBox Testo) CampoNome(string etichetta, string valore) { var t = new TextBox { Text = valore, MaxLength = 1000, TextWrapping = TextWrapping.Wrap }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); t.Height = double.NaN; t.MinHeight = 168; t.FontSize = 20; t.Padding = T(18, 14); /* spazio vero per scrivere (Giuseppe, 1/1/2027) */ AutomationProperties.SetName(t, etichetta); return (Col(6, Tx(etichetta, 13), t), t); }
 
     void FinestraObiettivo(Obiettivo? o)
     {
-        var (campo, nome) = CampoNome(o?.Nome ?? ""); var fine = new CampoGiorno("Da finire entro", o?.Fine ?? Dati.Oggi.AddMonths(2)); int n = o is null ? 0 : Dati.Ora.Step.Count(s => s.Obiettivo == o.Id);
+        var (campo, nome) = CampoNome("Cosa vuoi ottenere", o?.Nome ?? ""); var fine = new CampoGiorno("Da finire entro", o?.Fine ?? Dati.Oggi.AddMonths(2));
         Finestra(o is null ? "Nuovo obiettivo" : "Modifica obiettivo", [campo, fine], o is null, () =>
         {
-            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); if (o is not null) { Dati.Metti(o with { Nome = t, Fine = fine.Giorno }); return null; } _vista = Vista.Obiettivi; int id = Dati.Metti(new Obiettivo(0, t, fine.Giorno)); Apri(id); return null;
-        }, o is null ? null : () => Dati.Togli(o), n == 0 ? null : n == 1 ? "Si elimina anche il suo step." : $"Si eliminano anche i suoi {n} step.");
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi cosa vuoi ottenere."; Chiudi(); if (o is not null) { Dati.Metti(o with { Nome = t, Fine = fine.Giorno }); return null; } _vista = Vista.Obiettivi; int id = Dati.Metti(new Obiettivo(0, t, fine.Giorno)); Apri(id); return null;
+        }, null); // per eliminarlo c'è il cestino nella sua riga
     }
 
     void FinestraStep(Step? s) => FinestraStep(s, s?.Obiettivo ?? Aperto?.Id ?? 0);
     /// <param name="di">L'obiettivo già scelto, 0 = nessuno.</param>
     void FinestraStep(Step? s, int di)
     {
-        var (campo, nome) = CampoNome(s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi;
+        var (campo, nome) = CampoNome("Cosa devi fare", s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi;
         var combo = Stile.Campo(new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }, "tendina"); if (!double.IsNaN(combo.Height)) { combo.MinHeight = combo.Height; combo.Height = double.NaN; } combo.Padding = new(14, 6, 0, 6); combo.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><TextBlock Text=\"{Binding}\" TextWrapping=\"Wrap\" /></DataTemplate>"); combo.Items.Add("Senza obiettivo"); foreach (var o in tutti) combo.Items.Add(o.Nome); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di) + 1; AutomationProperties.SetName(combo, "Obiettivo");
         // un nuovo step comincia il giorno dopo l'ultimo dell'obiettivo, se è ancora da venire
         var ultimo = Dati.Di(di).Select(x => x.Al).DefaultIfEmpty(oggi).Max(); var da = s is { Datato: true } ? s.Dal : ultimo > oggi ? ultimo.AddDays(1) : oggi.AddDays(1);
@@ -79,11 +79,11 @@ public sealed partial class MainWindow
 
         // Quando: le quattro forme stanno una sull'altra, se ne vede una
         int modo = s is null || s.Datato ? 1 : s.Senza ? 0 : s.Giorni == 127 ? 3 : 2, giorni = s is { Giorni: > 0 and < 127 } ? s.Giorni : 0;
-        var sette = Row(6); for (int i = 0; i < 7; i++)
+        var sette = new Grid { ColumnSpacing = 8 }; for (int i = 0; i < 7; i++)
         {
-            int bit = 1 << i; var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = "LMMGVSD"[i].ToString() }, Width = 50, Height = 32, MinWidth = 0, MinHeight = 0, Padding = T(0), CornerRadius = new(9), BorderThickness = T(1) };
+            int bit = 1 << i; var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = "LMMGVSD"[i].ToString() }, Height = 40, HorizontalAlignment = HorizontalAlignment.Stretch, MinWidth = 0, MinHeight = 0, Padding = T(0), CornerRadius = new(9), BorderThickness = T(1) };
             void Tinge() { bool on = (giorni & bit) != 0; b.Background = on ? B("StudioPickOnBrush") : Forma.Surface; b.BorderBrush = on ? B("StudioPickOnEdgeBrush") : Forma.Line; b.Foreground = on ? B("StudioPickOnTextBrush") : Forma.Text; AutomationProperties.SetName(b, Dati.Giorni[(bit == 64 ? 0 : System.Numerics.BitOperations.Log2((uint)bit) + 1)] + (on ? ", scelto" : "")); }
-            Tinge(); b.Click += (_, _) => { giorni ^= bit; Tinge(); _zitto?.Invoke(); }; sette.Children.Add(b);
+            Tinge(); b.Click += (_, _) => { giorni ^= bit; Tinge(); _zitto?.Invoke(); }; sette.ColumnDefinitions.Add(new()); Grid.SetColumn(b, i); sette.Children.Add(b);
         }
         FrameworkElement[] forme = [Mu("Resta fra i promemoria finché non lo segni fatto.", 13), Col(16, Mattoni.Colonne([-1, -1], 12, dal, al), avviso), Col(6, Tx("In questi giorni", 13), sette), Mu("Ricompare ogni mattina da fare. Se un giorno lo salti non va in ritardo.", 13)];
         foreach (var f in forme) f.VerticalAlignment = VerticalAlignment.Top; var spazio = new Grid { MinHeight = 106 }; foreach (var f in forme) spazio.Children.Add(f); var voci = new Button[4];
@@ -93,7 +93,7 @@ public sealed partial class MainWindow
 
         Finestra(s is null ? "Nuovo step" : "Modifica step", [campo, Col(6, Tx("Obiettivo", 13), combo), Col(6, Tx("Quando", 13), quando), spazio], s is null, () =>
         {
-            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; if (modo == 2 && giorni == 0) return "Scegli almeno un giorno."; Chiudi();
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi cosa devi fare."; if (modo == 2 && giorni == 0) return "Scegli almeno un giorno."; Chiudi();
             bool prima = s is not null && (s.Datato ? 1 : s.Senza ? 0 : 2) == (modo == 3 ? 2 : modo); var nato = prima && modo != 1 ? s!.Dal : oggi; // cambiando forma si riparte da oggi
             Dati.Metti(new Step(s?.Id ?? 0, combo.SelectedIndex <= 0 ? 0 : tutti[combo.SelectedIndex - 1].Id, t, modo == 1 ? dal.Giorno : nato, modo == 1 ? al.Giorno : nato, modo < 2 && s is { Giorni: 0, Fatto: true }, modo == 1 && avviso.IsOn, modo < 2 ? s?.FattoIl : null, modo == 0, modo == 3 ? 127 : modo == 2 ? giorni : 0, modo >= 2 ? s?.Volte : null)); return null;
         }, s is null ? null : () => Dati.Togli(s));

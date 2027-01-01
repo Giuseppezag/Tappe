@@ -27,7 +27,7 @@ static class Capisci
             })
             || Via(Dopodomani, _ => Il(oggi.AddDays(2))) || Via(Domani, _ => Il(oggi.AddDays(1))) || Via(Oggi, _ => Il(oggi))
             || Via(Nome, m => { int fra = (Quale(m.Groups[1].Value) - Quale(Dati.Giorni[(int)oggi.DayOfWeek]) + 7) % 7; return Il(oggi.AddDays(fra == 0 ? 7 : fra)); });
-        var nome = Regex.Replace(Regex.Replace(testo, @"\s+", " "), @" (?=[,.;])", "").Trim(' ', ',', ';'); if (nome.Length == 0) return null; if (nome.Length > 200) nome = nome[..200];
+        var nome = Regex.Replace(Regex.Replace(testo, @"\s+", " "), @" (?=[,.;])", "").Trim(' ', ',', ';'); if (nome.Length == 0) return null; if (nome.Length > 1000) nome = nome[..1000];
         var d = giorno ?? oggi; return (new Step(0, 0, Dati.Maiuscola(nome), d, d, false, false, null, giorno is null && ripete == 0, ripete), ripete == 127 ? "Ogni giorno" : ripete != 0 ? "Ogni " + (int.PopCount(ripete) == 1 ? Dati.Giorni[(int.Log2(ripete) + 1) % 7] : Dati.Quali(ripete)) : giorno is { } g2 ? "Da finire " + Dati.ColGiorno(g2) : "Promemoria, senza data");
     }
 }

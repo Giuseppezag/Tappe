@@ -32,6 +32,19 @@ static class Mattoni
     {
         var b = Strip.Item(testo, segno, -1, false, go); if (testo.Length == 0) { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, nome); } AutomationProperties.SetName(b, nome); b.IsEnabled = attiva; return b;
     }
+    // Gli stessi tasti in tutte le righe: solo icone, il nome compare fermandosi col mouse. Resta scritto solo quello degli step (Giuseppe, 1/1/2027).
+    public static Button Matita(string cosa, Action go) => Nominata("\uE70F", "Modifica", cosa, go);
+    public static Button ConClaude(string cosa, Action go) => Nominata("\uE945", "Dividi con Claude", cosa, go);
+    static Button Nominata(string segno, string nome, string cosa, Action go) { var b = Voce("", segno, nome, go); AutomationProperties.SetName(b, $"{nome} {cosa}"); return b; }
+    /// <summary>Il cestino. Il primo clic non elimina: al posto dell'icona compare la conferma.</summary>
+    public static Button Cestino(string cosa, string conferma, Action go)
+    {
+        bool sicuro = false; Button b = null!; b = Nominata("\uE74D", "Elimina", cosa, () =>
+        {
+            if (sicuro) { go(); return; } sicuro = true; b.Content = new TextBlock { Text = conferma, FontWeight = W(600), VerticalAlignment = VerticalAlignment.Center }; b.Width = double.NaN; b.Padding = T(14, 0); ToolTipService.SetToolTip(b, null); AutomationProperties.SetName(b, $"{conferma}: {cosa}");
+        });
+        b.Foreground = B("StudioDangerInkBrush"); return b;
+    }
     public static Strip Uniti(IEnumerable<UIElement> voci) => Stile.Striscia(Strip.Of(voci), "tasti-vicini");
     public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
     /// <summary>Il nome di uno step, che si clicca per modificarlo. I nomi non si tagliano mai: se sono lunghi vanno a capo (Giuseppe, 1/1/2027).</summary>
