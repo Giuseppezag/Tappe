@@ -27,7 +27,7 @@ static class Stile
 
     sealed record Misure(Dictionary<string, double> N, Dictionary<string, string> C) { public static readonly Misure Vuote = new([], []); }
     /// <param name="Altra">La variante, se non è quella di Tappe.</param>
-    sealed record Scelta(string? Altra, Misure Sua, Misure Nata, Dictionary<string, double> Diff, string? Colore, string? Spento, string? Scritta);
+    sealed record Scelta(string? Altra, Misure Sua, Misure Nata, Dictionary<string, double> Diff, string? Colore, string? Spento, string? Scritta, string? Inchiostro, string? Conferma, string? ConfermaScritta);
     static Dictionary<string, Scelta> _ora = []; static (DateTime, DateTime) _visti; static DispatcherTimer? _timer;
 
     public static void Avvia() { Leggi(); _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; _timer.Tick += (_, _) => { if (Quando() != _visti && Leggi()) Cambiato?.Invoke(); }; _timer.Start(); }
@@ -51,14 +51,14 @@ static class Stile
             {
                 var id = s.GetProperty("id").GetString()!; if (!Nate.TryGetValue(id, out var nata)) continue; var qui = $"{id} | Tappe | {nata}"; // interruttore spento: il suo design, se è stato modificato in Forma, se no com'è nata
                 if ((tiene.Contains(qui) ? r.TryGetProperty("design_per_app", out var per) && per.TryGetProperty(qui, out var suo) ? suo.GetString() : null : s.GetProperty("scelta").GetString()) is not { } scelta) continue;
-                var diff = new Dictionary<string, double>(); string? colore = null, spento = null, scritta = null; var baseId = scelta;
+                var diff = new Dictionary<string, double>(); string? colore = null, spento = null, scritta = null, inchiostro = null, conferma = null, confermaScritta = null; var baseId = scelta;
                 if (scelta.StartsWith("Tua | "))
                 {
                     int n = int.Parse(scelta[6..]); var mia = r.GetProperty("versioni_mie").EnumerateArray().First(x => x.GetProperty("id").GetString() == id && x.GetProperty("numero").GetInt32() == n); baseId = mia.GetProperty("parte_da").GetString()!;
                     foreach (var p in mia.GetProperty("misure_prima_e_dopo").EnumerateObject()) diff[p.Name] = p.Value[1].GetDouble() - p.Value[0].GetDouble();
-                    string? T(string k) => mia.TryGetProperty(k, out var v) ? v.GetString() : null; (colore, spento, scritta) = (T("colore"), T("fondo_da_spento"), T("scritta_da_spento"));
+                    string? T(string k) => mia.TryGetProperty(k, out var v) ? v.GetString() : null; (colore, spento, scritta) = (T("colore"), T("fondo_da_spento"), T("scritta_da_spento")); (inchiostro, conferma, confermaScritta) = (T("colore_scritta"), T("conferma_fondo"), T("conferma_scritta"));
                 }
-                var nome = Solo(baseId); nuove[id] = new(nome == nata ? null : nome, varianti.GetValueOrDefault(id + " | " + nome) ?? Misure.Vuote, varianti.GetValueOrDefault(id + " | " + nata) ?? Misure.Vuote, diff, colore, spento, scritta);
+                var nome = Solo(baseId); nuove[id] = new(nome == nata ? null : nome, varianti.GetValueOrDefault(id + " | " + nome) ?? Misure.Vuote, varianti.GetValueOrDefault(id + " | " + nata) ?? Misure.Vuote, diff, colore, spento, scritta, inchiostro, conferma, confermaScritta);
             }
             _ora = nuove; _visti = quando; return true;
         }
@@ -83,11 +83,11 @@ static class Stile
 
     // ───────── Come si mette ─────────
 
-    static readonly Dictionary<string, string> DaStile = new() { ["StudioAccentButtonStyle"] = "tasto-principale", ["StudioButtonStyle"] = "tasto-azione", ["QuietButtonStyle"] = "tasto-icona", ["DeleteButtonStyle"] = "tasto-elimina", ["DoneButtonStyle"] = "tasto-significato", ["UndoButtonStyle"] = "tasto-significato", ["FixButtonStyle"] = "tasto-significato", ["DangerButtonStyle"] = "tasto-significato" };
+    static readonly Dictionary<string, string> DaStile = new() { ["StudioAccentButtonStyle"] = "tasto-principale", ["StudioButtonStyle"] = "tasto-azione", ["QuietButtonStyle"] = "tasto-icona", ["DeleteButtonStyle"] = "tasto-elimina", ["DoneButtonStyle"] = "tasto-significato", ["UndoButtonStyle"] = "tasto-significato", ["FixButtonStyle"] = "tasto-significato", ["DangerButtonStyle"] = "tasto-elimina" };
     /// <summary>Un tasto, dal nome del suo stile.</summary>
     public static Button Tasto(Button b, string stile)
     {
-        if (!DaStile.TryGetValue(stile, out var id) || !_ora.TryGetValue(id, out var s)) return b; bool icona = id == "tasto-icona", rifatto = false;
+        bool sicuro = stile == "DangerButtonStyle"; /* «Elimina davvero»: stesse misure di «Elimina», colori suoi */ if (!DaStile.TryGetValue(stile, out var id) || !_ora.TryGetValue(id, out var s)) return b; if (sicuro) { foreach (var p in new[] { Control.BackgroundProperty, Control.ForegroundProperty, Control.BorderBrushProperty }) b.ClearValue(p); foreach (var k in b.Resources.Keys.ToArray()) b.Resources.Remove(k); if (s.Altra is not null) return b; } bool icona = id == "tasto-icona", rifatto = false;
         if (s.Altra is not null)
         {
             if (Stili.TryGetValue($"{id} | {s.Altra}", out var key)) b.Style = S(key);
@@ -100,11 +100,15 @@ static class Stile
         double alto = s.Diff.GetValueOrDefault("alto"), lati = s.Diff.GetValueOrDefault("lati"), testo = s.Diff.GetValueOrDefault("testo"), angoli = s.Diff.GetValueOrDefault("angoli"), grande = s.Diff.GetValueOrDefault("icona");
         double base0 = (s.Altra is null ? s.Nata : s.Sua).N.GetValueOrDefault("alto", 40); if (alto != 0) { b.MinHeight = 0; b.Height = Math.Max(16, base0 + alto); if (icona) { b.MinWidth = 0; b.Width = b.Height; } }
         if (lati != 0 && !icona) b.Padding = new(Math.Max(0, b.Padding.Left + lati), b.Padding.Top, Math.Max(0, b.Padding.Right + lati), b.Padding.Bottom); if (testo != 0) b.FontSize = Math.Max(6, b.FontSize + testo); if (grande != 0 && b.Content is FontIcon i) i.FontSize = Math.Max(6, i.FontSize + grande);
-        if (angoli != 0) if (rifatto) b.CornerRadius = new(Math.Max(0, b.CornerRadius.TopLeft + angoli)); else b.Loaded += (_, _) => Angoli(b, angoli);
-        if (s.Colore is { } c && id != "tasto-significato")
+        if (angoli != 0) if (rifatto) b.CornerRadius = new(Math.Max(0, b.CornerRadius.TopLeft + angoli)); else if (b.IsLoaded) b.DispatcherQueue.TryEnqueue(() => { b.ApplyTemplate(); Angoli(b, angoli); }); else b.Loaded += (_, _) => Angoli(b, angoli);
+        if ((sicuro ? s.Conferma : s.Colore) is { } c && id != "tasto-significato")
         {
             var f = Hex(c); Brush fondo = new SolidColorBrush(f), su = Scura(f); b.Background = fondo; b.Foreground = su; b.BorderBrush = new SolidColorBrush(Color.FromArgb(255, (byte)(f.R * .64), (byte)(f.G * .64), (byte)(f.B * .64)));
             foreach (var p in new[] { "Button", "AccentButton" }) foreach (var q in new[] { "PointerOver", "Pressed" }) { b.Resources[p + "Background" + q] = fondo; b.Resources[p + "Foreground" + q] = su; }
+        }
+        if ((sicuro ? s.ConfermaScritta : s.Inchiostro) is { } penna && id != "tasto-significato")
+        {
+            Brush su = new SolidColorBrush(Hex(penna)); b.Foreground = su; foreach (var p in new[] { "Button", "AccentButton" }) foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources[p + "Foreground" + q] = su;
         }
         if (s.Spento is not null || s.Scritta is not null || rifatto)
         {
