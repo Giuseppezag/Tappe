@@ -21,12 +21,13 @@ public sealed partial class MainWindow
     string _bozza = ""; bool _scrivo;
     FrameworkElement Riga()
     {
-        var r = new RigaVeloce((s, _) => { _bozza = ""; _scrivo = true; Dati.Metti(s); }); r.Campo.PlaceholderText = "Scrivi una cosa da fare. Con un giorno, se ce l'ha: «chiamare il tecnico venerdì»"; r.Campo.Text = _bozza; r.Dico(); r.Campo.TextChanged += (_, _) => _bozza = r.Campo.Text;
+        var r = new RigaVeloce((s, _) => { _bozza = ""; _scrivo = true; if (_filtro == 2) _filtro = 0; Dati.Metti(s); }); /* se stava guardando le completate non vedrebbe quello che ha scritto */ r.Campo.PlaceholderText = "Scrivi una cosa da fare. Con un giorno, se ce l'ha: «chiamare il tecnico venerdì»"; r.Campo.Text = _bozza; r.Dico(); r.Campo.TextChanged += (_, _) => _bozza = r.Campo.Text;
         if (_scrivo) { _scrivo = false; r.Campo.Loaded += (_, _) => { r.Campo.Focus(FocusState.Programmatic); r.Campo.Select(r.Campo.Text.Length, 0); }; } r.Campo.LostFocus += (_, _) => _scrivo = false; r.Campo.GotFocus += (_, _) => _scrivo = true; // se la pagina si ridisegna mentre scrivi, il cursore resta qui
         r.Capito.HorizontalAlignment = HorizontalAlignment.Right; r.Capito.Margin = new(0, 0, 44, 0); r.Capito.IsHitTestVisible = false; r.Campo.Padding = new(11, 9, 230, 9);
         return Mattoni.Colonne([-1, 0], 12, new Grid { Children = { r.Campo, r.Capito } }, r.Tasto);
     }
 
+    int _filtro, _giorniFatti = 30;
     FrameworkElement PaginaOggi()
     {
         var oggi = Dati.Oggi; var settimana = Dati.Lunedi(oggi); var prime = Dati.Ora.Obiettivi.Where(o => o.Priorita == settimana).Select(o => o.Id).ToHashSet(); var (fatti, tutti) = Dati.ContoOggi; int n = tutti - fatti;
@@ -35,14 +36,17 @@ public sealed partial class MainWindow
         var rivedi = Mattoni.Tasto("Revisione della settimana", "StudioButtonStyle", () => Vai(Vista.Revisione)); if (oggi.DayOfWeek == DayOfWeek.Sunday && Dati.Scelte.Revisione != oggi) rivedi.Content = Row(8, Dot(7, Forma.Orange), new TextBlock { Text = "Revisione della settimana" });
         var testa = Sides(Col(4, Titolo("Da fare"), Tx(Dati.ConGiorno(oggi) + (tutti == 0 ? "" : ". ") + (tutti == 0 ? "" : n == 0 ? "Per oggi hai finito." : n == 1 ? "Ti manca una cosa." : $"Ti mancano {n} cose."), 14, Forma.Muted)), rivedi);
 
+        // cosa guardare (Giuseppe, 1/1/2027): si apre sempre su Tutte
+        var filtro = Stile.Striscia(Strip.Of(new[] { "Tutte", "Oggi", "Completate" }.Select((t, i) => Strip.Item(t, "", -1, i == _filtro, () => { if (_filtro == i) return; _filtro = i; _giorniFatti = 30; Pagina(0); }))), "scelta"); filtro.HorizontalAlignment = HorizontalAlignment.Left;
+        if (_filtro == 2) { var fatte2 = Col(24, testa, Riga(), filtro, Completate()); fatte2.Margin = new(32, 28, 32, 48); return Scorre(fatte2); }
         var sinistra = Col(24);
         void Gruppo(string nome, IEnumerable<Step> x) { var l = x.OrderBy(s => prime.Contains(s.Obiettivo) ? 0 : 1).ToArray(); if (l.Length > 0) sinistra.Children.Add(Sezione(nome, l.Select(Riga))); } // prima le priorità della settimana
         // un titolo per giorno (Giuseppe, 1/1/2027): oggi c'è sempre, gli altri solo se quel giorno comincia qualcosa
         Gruppo("IN RITARDO", aperti.Where(s => s.Al < oggi)); var diOggi = aperti.Where(s => s.Al >= oggi && s.Dal <= oggi).OrderBy(s => s.Al).ToArray(); var fatte = Dati.InOrdine(Dati.Ora.Step.Where(s => s.Datato && s.Fatto && (s.FattoIl == oggi || Dati.DiOggi(s)))).ToArray(); // le fatte restano fino a mezzanotte, per riaprirle
         if (diOggi.Length > 0) Gruppo("OGGI", diOggi); else if (fatte.Length == 0) sinistra.Children.Add(Sezione("OGGI", [RigaElenco(new Grid { Children = { Mu(NienteOggi(aperti), 14).At(t => t.VerticalAlignment = VerticalAlignment.Center) } })]));
         Gruppo("FATTI OGGI", fatte);
-        foreach (var g in aperti.Where(s => s.Dal > oggi).GroupBy(s => s.Dal)) Gruppo((g.Key == oggi.AddDays(1) ? "DOMANI, " : "") + Dati.ConGiorno(g.Key).ToUpperInvariant() + (g.Key.Year == oggi.Year ? "" : " " + g.Key.Year), g);
-        if (Dati.Fermi is { Length: > 0 } fermi)
+        if (_filtro == 0) foreach (var g in aperti.Where(s => s.Dal > oggi).GroupBy(s => s.Dal)) Gruppo((g.Key == oggi.AddDays(1) ? "DOMANI, " : "") + Dati.ConGiorno(g.Key).ToUpperInvariant() + (g.Key.Year == oggi.Year ? "" : " " + g.Key.Year), g);
+        if (_filtro == 0 && Dati.Fermi is { Length: > 0 } fermi)
         {
             var b = new Button { Style = S("FlatButtonStyle"), Content = Sides(ACapo(new TextBlock { Text = fermi.Length == 1 ? "Un obiettivo non ha un prossimo step" : $"{fermi.Length} obiettivi non hanno un prossimo step" }), Ic("\uE76C", 12)), Background = Forma.Transparent, Foreground = Forma.Muted, BorderBrush = Forma.Line, BorderThickness = T(1), CornerRadius = new(12), MinHeight = 52, Padding = T(16, 8), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             b.Click += (_, _) => { _scroll = null; Dati.Imposta(Dati.Scelte with { Aperto = fermi[0].Id }, false); Vai(Vista.Obiettivi); }; sinistra.Children.Add(b);
@@ -51,7 +55,24 @@ public sealed partial class MainWindow
         var ripetute = Dati.Ora.Step.Where(s => s.Giorni != 0).OrderBy(s => Dati.Tocca(s, oggi) ? 0 : 1).ThenBy(s => s.Id).ToArray(); var ora = ripetute.Where(s => Dati.Tocca(s, oggi)).ToArray(); var pro = Dati.Ora.Step.Where(s => s.Senza && (!s.Fatto || s.FattoIl == oggi)).OrderBy(s => s.Id).ToArray();
         var destra = Col(16, Elenco("OGNI GIORNO", ora.Length == 0 ? "" : $"{ora.Count(Dati.Chiuso)} su {ora.Length}", ripetute, "Scrivi «allenamento ogni giorno»: lo ritrovi qui ogni mattina."), Elenco("PROMEMORIA", pro.Length == 0 ? "" : pro.Count(s => !s.Fatto).ToString(), pro, "Scrivi una cosa senza giorno: resta qui finché non la segni fatta."));
         foreach (var x in new[] { sinistra, destra }) x.VerticalAlignment = VerticalAlignment.Top;
-        var corpo = Col(24, testa, Riga(), Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
+        var corpo = Col(24, testa, Riga(), filtro, Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
+    }
+    /// <summary>Tutto quello che è stato fatto, un gruppo per giorno dal più recente: step, promemoria e cose che si ripetono.</summary>
+    FrameworkElement Completate()
+    {
+        var oggi = Dati.Oggi; var tutte = Dati.Ora.Step.SelectMany(s => s.Giorni != 0 ? (s.Volte ?? []).Select(d => (Cosa: s, Il: (DateOnly?)d)) : s.Fatto ? [(Cosa: s, Il: s.FattoIl)] : Array.Empty<(Step Cosa, DateOnly? Il)>()).ToArray();
+        if (tutte.Length == 0) return Stile.Riquadro(Box(Mu("Ancora niente di fatto. Le cose che segni fatte restano qui, giorno per giorno.", 14), Forma.Surface, 12, T(16, 22)), "riga-elenco");
+        var l = Col(24); var giorni = tutte.GroupBy(x => x.Il).OrderByDescending(g => g.Key ?? DateOnly.MinValue).ToArray();
+        foreach (var g in giorni.Take(_giorniFatti))
+            l.Children.Add(Sezione(g.Key is not { } d ? "PRIMA" : d == oggi ? "OGGI" : (d == oggi.AddDays(-1) ? "IERI, " : "") + Dati.ConGiorno(d).ToUpperInvariant() + (d.Year == oggi.Year ? "" : " " + d.Year), g.Select(x => Fatta(x.Cosa, x.Il))));
+        if (giorni.Length > _giorniFatti) l.Children.Add(Mattoni.Tasto("Mostra i giorni prima", "StudioButtonStyle", () => { _giorniFatti += 30; Ridisegna(); }).At(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+        return l;
+    }
+    FrameworkElement Fatta(Step s, DateOnly? il)
+    {
+        bool ripete = s.Giorni != 0; var nome = Mattoni.Nome(s.Nome, 15, 600, Forma.Text, () => Testo(s)); nome.MinHeight = 24; nome.Padding = T(8, 2); var tasti = new List<UIElement> { Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(ripete ? s with { Volte = [.. s.Volte!.Where(d => d != il)] } : Dati.Segna(s, false))) };
+        if (!ripete) tasti.Add(Mattoni.Cestino(s.Nome, "Elimina davvero", () => Dati.Togli(s))); // di chi si ripete si riapre solo quel giorno: eliminarlo toglierebbe anche i prossimi
+        return DueRighe(Mattoni.Cerchio(Fase.Fatto).At(c => c.HorizontalAlignment = HorizontalAlignment.Left), Mono(ripete ? Dati.Quali(s.Giorni) : s.Senza ? "promemoria" : "previsto " + Dati.Dal_Al(s), 13), Mattoni.Uniti(tasti), Col(2, nome, ACapo(Tx(Dati.DelloStep(s)?.Nome ?? "Senza obiettivo", 12, Forma.Muted))));
     }
     static string NienteOggi(Step[] aperti) => Dati.Ora.Step.Any(s => Dati.Tocca(s, Dati.Oggi)) ? "Oggi hai solo le cose di ogni giorno, qui a destra." : aperti.FirstOrDefault(s => s.Dal > Dati.Oggi) is { } p ? $"Per oggi non c'è niente. La prossima cosa è {(p.Dal == Dati.Oggi.AddDays(1) ? "domani" : Dati.ConGiorno(p.Dal).ToLowerInvariant())}." : "Per oggi non c'è niente.";
     static StackPanel Sezione(string nome, IEnumerable<FrameworkElement> righe) => Col(8, [St(nome, "SectionLabelStyle").At(t => t.Margin = new(0, 0, 0, 4)), .. righe]);

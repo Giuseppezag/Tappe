@@ -76,7 +76,7 @@ public sealed partial class MainWindow : Window
 
     // ───────── Schede ─────────
 
-    void Vai(Vista v) { _vista = v; _mostraOggi = v == Vista.Calendario; Schede(); Pagina(0); }
+    void Vai(Vista v) { _vista = v; _filtro = 0; _mostraOggi = v == Vista.Calendario; Schede(); Pagina(0); }
     void Ridisegna() { Schede(); Pagina(_scroll?.VerticalOffset ?? 0); }
     void Pagina(double y)
     {

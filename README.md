@@ -45,3 +45,6 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.1.5
 - La scheda Oggi si chiama «Da fare» ed e' divisa per giorno: ritardi, oggi, poi un titolo per ogni giorno in cui comincia qualcosa. Gli obiettivi fermi stanno in Obiettivi, sotto «Senza un prossimo step». Il conto della scheda resta quello di oggi.
 - La matita cambia solo il testo (`Testo`). Le date stanno nel calendario (`Mattoni.Calendario`), eliminare nel cestino. Ripetizioni, obiettivo e avviso di uno step: `FinestraStep`, da «Obiettivo, ripetizioni, avviso» o dal blocco sulla linea del tempo.
+
+## Dalla 1.1.6
+- «Da fare» ha una barra: Tutte, Oggi, Completate. «Importanti» scartata da Giuseppe. Completate mostra tutto il fatto, per giorno, 30 giorni alla volta.
