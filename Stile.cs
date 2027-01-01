@@ -49,7 +49,8 @@ static class Stile
             using var d = JsonDocument.Parse(File.ReadAllText(FScelte)); var r = d.RootElement; var tiene = r.TryGetProperty("tengono_il_loro", out var l) ? l.EnumerateArray().Select(x => x.GetString()).ToHashSet() : []; var nuove = new Dictionary<string, Scelta>();
             foreach (var s in r.GetProperty("scelte").EnumerateArray())
             {
-                var id = s.GetProperty("id").GetString()!; if (s.GetProperty("scelta").GetString() is not { } scelta || !Nate.TryGetValue(id, out var nata) || tiene.Contains($"{id} | Tappe | {nata}")) continue;
+                var id = s.GetProperty("id").GetString()!; if (!Nate.TryGetValue(id, out var nata)) continue; var qui = $"{id} | Tappe | {nata}"; // interruttore spento: il suo design, se è stato modificato in Forma, se no com'è nata
+                if ((tiene.Contains(qui) ? r.TryGetProperty("design_per_app", out var per) && per.TryGetProperty(qui, out var suo) ? suo.GetString() : null : s.GetProperty("scelta").GetString()) is not { } scelta) continue;
                 var diff = new Dictionary<string, double>(); string? colore = null, spento = null, scritta = null; var baseId = scelta;
                 if (scelta.StartsWith("Tua | "))
                 {
