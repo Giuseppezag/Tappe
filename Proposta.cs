@@ -36,7 +36,7 @@ public sealed partial class MainWindow
             void Conta() { int n = step.Count(x => x.Tieni); conto.Text = $"{n} su {step.Count}"; metti.Content = n == 1 ? "Metti uno step in Tappe" : $"Metti {n} step in Tappe"; metti.IsEnabled = n > 0; }
             for (int i = 0; i < step.Count; i++)
             {
-                int k = i; var nome = new TextBox { Text = step[k].Cosa.Nome, MaxLength = 200, BorderBrush = Forma.Transparent, VerticalAlignment = VerticalAlignment.Center }; BoxLook.Apply(nome.Resources); Stile.Campo(nome, "campo-testo"); nome.Background = Forma.Transparent; AutomationProperties.SetName(nome, "Nome dello step"); nome.TextChanged += (_, _) => step[k] = (step[k].Cosa with { Nome = nome.Text }, step[k].Tieni);
+                int k = i; var nome = new TextBox { Text = step[k].Cosa.Nome, MaxLength = 200, TextWrapping = TextWrapping.Wrap, BorderBrush = Forma.Transparent, VerticalAlignment = VerticalAlignment.Center }; BoxLook.Apply(nome.Resources); Stile.Campo(nome, "campo-testo"); nome.MinHeight = double.IsNaN(nome.Height) ? nome.MinHeight : nome.Height; nome.Height = double.NaN; nome.Background = Forma.Transparent; AutomationProperties.SetName(nome, "Nome dello step"); nome.TextChanged += (_, _) => step[k] = (step[k].Cosa with { Nome = nome.Text }, step[k].Tieni);
                 var tieni = new Button { Style = S("FlatButtonStyle"), Width = 34, Height = 34, MinWidth = 0, MinHeight = 0, Padding = T(0), Margin = new(-8, 0, 0, 0), CornerRadius = new(17), Background = Forma.Transparent, BorderThickness = T(0), VerticalAlignment = VerticalAlignment.Center };
                 void Segno() { bool on = step[k].Tieni; tieni.Content = Mattoni.Cerchio(on ? Fase.Fatto : Fase.Fare); nome.Opacity = on ? 1 : .55; AutomationProperties.SetName(tieni, (on ? "Togli " : "Tieni ") + step[k].Cosa.Nome); Conta(); }
                 tieni.Click += (_, _) => { step[k] = (step[k].Cosa, !step[k].Tieni); Segno(); }; Segno();
@@ -47,6 +47,6 @@ public sealed partial class MainWindow
             l.Children.Add(Linea(Mu("Togli la spunta a quelli che non vuoi. Nomi e giorni si cambiano qui."), 0, 14));
             metti.Click += (_, _) => { var tengo = step.Where(x => x.Tieni && x.Cosa.Nome.Trim().Length > 0).Select(x => x.Cosa with { Nome = x.Cosa.Nome.Trim() }).ToArray(); _proposta = null; _vista = Vista.Obiettivi; _scroll = null; Dati.Imposta(Dati.Scelte with { Aperto = o.Id }, false); if (tengo.Length > 0) Dati.Metti(tengo); else Ridisegna(); };
         }
-        var corpo = Col(24, Col(4, Corto(Titolo(o.Nome)), Tx("Da finire entro " + Dati.Entro(o.Fine), 14, Forma.Muted)), Stile.Riquadro(Box(l, Forma.Surface, 16, T(20)), "scheda"), piede); corpo.MaxWidth = 880; corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
+        var corpo = Col(24, Col(4, ACapo(Titolo(o.Nome)), Tx("Da finire entro " + Dati.Entro(o.Fine), 14, Forma.Muted)), Stile.Riquadro(Box(l, Forma.Surface, 16, T(20)), "scheda"), piede); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
     }
 }

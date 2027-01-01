@@ -54,14 +54,14 @@ public sealed partial class MainWindow
         if (campi.OfType<StackPanel>().SelectMany(s => s.Children).OfType<TextBox>().FirstOrDefault() is not { } primo) return;
         primo.TextChanged += (_, _) => errore.Visibility = Visibility.Collapsed; primo.Loaded += (_, _) => { primo.Focus(FocusState.Programmatic); primo.Select(primo.Text.Length, 0); };
     }
-    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200 }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
+    static (StackPanel Campo, TextBox Testo) CampoNome(string valore) { var t = new TextBox { Text = valore, MaxLength = 200, TextWrapping = TextWrapping.Wrap }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); if (!double.IsNaN(t.Height)) { t.MinHeight = t.Height; t.Height = double.NaN; } AutomationProperties.SetName(t, "Nome"); return (Col(6, Tx("Nome", 13), t), t); }
 
     void FinestraObiettivo(Obiettivo? o)
     {
         var (campo, nome) = CampoNome(o?.Nome ?? ""); var fine = new CampoGiorno("Da finire entro", o?.Fine ?? Dati.Oggi.AddMonths(2)); int n = o is null ? 0 : Dati.Ora.Step.Count(s => s.Obiettivo == o.Id);
         Finestra(o is null ? "Nuovo obiettivo" : "Modifica obiettivo", [campo, fine], o is null, () =>
         {
-            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); _vista = Vista.Obiettivi; int id = Dati.Metti(o is null ? new Obiettivo(0, t, fine.Giorno) : o with { Nome = t, Fine = fine.Giorno }); Apri(id); return null;
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi un nome."; Chiudi(); if (o is not null) { Dati.Metti(o with { Nome = t, Fine = fine.Giorno }); return null; } _vista = Vista.Obiettivi; int id = Dati.Metti(new Obiettivo(0, t, fine.Giorno)); Apri(id); return null;
         }, o is null ? null : () => Dati.Togli(o), n == 0 ? null : n == 1 ? "Si elimina anche il suo step." : $"Si eliminano anche i suoi {n} step.");
     }
 
@@ -70,7 +70,7 @@ public sealed partial class MainWindow
     void FinestraStep(Step? s, int di)
     {
         var (campo, nome) = CampoNome(s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi;
-        var combo = Stile.Campo(new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }, "tendina"); combo.Items.Add(new ComboBoxItem { Content = "Senza obiettivo" }); foreach (var o in tutti) combo.Items.Add(new ComboBoxItem { Content = o.Nome }); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di) + 1; AutomationProperties.SetName(combo, "Obiettivo");
+        var combo = Stile.Campo(new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }, "tendina"); if (!double.IsNaN(combo.Height)) { combo.MinHeight = combo.Height; combo.Height = double.NaN; } combo.Padding = new(14, 6, 0, 6); combo.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><TextBlock Text=\"{Binding}\" TextWrapping=\"Wrap\" /></DataTemplate>"); combo.Items.Add("Senza obiettivo"); foreach (var o in tutti) combo.Items.Add(o.Nome); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di) + 1; AutomationProperties.SetName(combo, "Obiettivo");
         // un nuovo step comincia il giorno dopo l'ultimo dell'obiettivo, se è ancora da venire
         var ultimo = Dati.Di(di).Select(x => x.Al).DefaultIfEmpty(oggi).Max(); var da = s is { Datato: true } ? s.Dal : ultimo > oggi ? ultimo.AddDays(1) : oggi.AddDays(1);
         var dal = new CampoGiorno("Dal", da); var al = new CampoGiorno("Al", s is { Datato: true } ? s.Al : da.AddDays(2)); int durata = al.Giorno.DayNumber - dal.Giorno.DayNumber;

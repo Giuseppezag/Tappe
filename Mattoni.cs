@@ -34,10 +34,10 @@ static class Mattoni
     }
     public static Strip Uniti(IEnumerable<UIElement> voci) => Stile.Striscia(Strip.Of(voci), "tasti-vicini");
     public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
-    /// <summary>Il nome di uno step, che si clicca per modificarlo.</summary>
+    /// <summary>Il nome di uno step, che si clicca per modificarlo. I nomi non si tagliano mai: se sono lunghi vanno a capo (Giuseppe, 1/1/2027).</summary>
     public static Button Nome(string testo, double size, int peso, Brush c, Action go)
     {
-        var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = testo, FontSize = size, FontWeight = W(peso), TextTrimming = TextTrimming.CharacterEllipsis }, Foreground = c, Background = Forma.Transparent, BorderThickness = T(0), MinWidth = 0, MinHeight = 0, Height = 34, Padding = T(8, 0), Margin = new(-8, 0, 0, 0), CornerRadius = new(9), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = testo, FontSize = size, FontWeight = W(peso), TextWrapping = TextWrapping.Wrap }, Foreground = c, Background = Forma.Transparent, BorderThickness = T(0), MinWidth = 0, MinHeight = 34, Padding = T(8, 6), Margin = new(-8, 0, 0, 0), CornerRadius = new(9), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(b, "Modifica " + testo); ToolTipService.SetToolTip(b, testo); b.Click += (_, _) => go(); return b;
     }
     public static StackPanel Numero(string sopra, string valore, bool puntini, UIElement sotto) => Col(4, St(sopra, "SectionLabelStyle"), St(valore, puntini ? "DotNumeralStyle" : "BigNumberStyle").At(t => { t.FontSize = 32; t.LineHeight = 34; }), sotto);
@@ -108,12 +108,12 @@ sealed class Linea : Grid
         SetColumn(_date, 1); Children.Add(_date); SetColumn(_fondo, 1); SetRow(_fondo, 1); if (step.Length > 0) SetRowSpan(_fondo, step.Length); Children.Add(_fondo);
         for (int i = 0; i < step.Length; i++)
         {
-            var s = step[i]; RowDefinitions.Add(new() { Height = new(Alta) }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
-            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => apri(s)), quando); nome.Padding = new(0, 0, 16, 0); SetRow(nome, i + 1); Children.Add(nome);
+            var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = Alta }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
+            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => apri(s)), quando); nome.Padding = new(0, 4, 16, 4); SetRow(nome, i + 1); Children.Add(nome);
             var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
             b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
             b.Lascia = (p, n) => { _prova = null; fuoco(id); Dati.Cambia(Dati.Ora with { Step = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo) }); };
-            var pista = new Canvas { Children = { b } }; SetColumn(pista, 1); SetRow(pista, i + 1); Children.Add(pista); _righe.Add(new(id, pista, b, quando));
+            var pista = new Canvas { Height = Alta, VerticalAlignment = VerticalAlignment.Center, Children = { b } }; SetColumn(pista, 1); SetRow(pista, i + 1); Children.Add(pista); _righe.Add(new(id, pista, b, quando));
         }
         SizeChanged += (_, _) => Metti();
     }
@@ -121,7 +121,8 @@ sealed class Linea : Grid
 
     void Metti()
     {
-        double w = Largo, px = Px, h = _righe.Count * Alta; if (w <= 0) return; _fondo.Children.Clear(); _date.Children.Clear(); _date.Clip = new RectangleGeometry { Rect = new(0, 0, w, Testa) };
+        double w = Largo, px = Px, h = _righe.Count == 0 ? 0 : Math.Max(0, ActualHeight - Testa); // una riga col nome a capo è più alta
+        if (w <= 0) return; _fondo.Children.Clear(); _date.Children.Clear(); _date.Clip = new RectangleGeometry { Rect = new(0, 0, w, Testa) };
         void Filo(double x, double largo, Brush c) { var r = new Rectangle { Width = largo, Height = h, Fill = c }; Canvas.SetLeft(r, x); _fondo.Children.Add(r); }
         for (int i = 0; i < Giorni; i++)
         {

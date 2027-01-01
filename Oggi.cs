@@ -5,11 +5,11 @@ namespace TappeApp;
 /// <summary>La riga dove si scrive una cosa di getto: a destra dice subito come l'ha capita. È la stessa in Oggi e nella scrittura veloce.</summary>
 sealed class RigaVeloce
 {
-    public readonly TextBox Campo = new() { MaxLength = 300, Height = 40, MinHeight = 0, FontSize = 14, Padding = new(11, 9, 11, 0) }; public readonly TextBlock Capito = Mono("", 12, Forma.Orange); public readonly Button Tasto;
+    public readonly TextBox Campo = new() { MaxLength = 300, TextWrapping = TextWrapping.Wrap, MinHeight = 40, FontSize = 14, Padding = new(11, 9, 11, 9) }; public readonly TextBlock Capito = Mono("", 12, Forma.Orange); public readonly Button Tasto;
     /// <summary>Invio o «Aggiungi», quando c'è un nome.</summary>
     public RigaVeloce(Action<Step, string> aggiungi)
     {
-        BoxLook.Apply(Campo.Resources); Stile.Campo(Campo, "campo-testo"); Campo.Height = 40; AutomationProperties.SetName(Campo, "Nuova cosa da fare");
+        BoxLook.Apply(Campo.Resources); Stile.Campo(Campo, "campo-testo"); Campo.Height = double.NaN; Campo.MinHeight = 40; AutomationProperties.SetName(Campo, "Nuova cosa da fare");
         void Vai() { if (Capisci.Leggi(Campo.Text) is { } x) { Campo.Text = ""; aggiungi(x.Cosa, x.Etichetta); } Campo.Focus(FocusState.Programmatic); }
         Tasto = Mattoni.Tasto("Aggiungi", "StudioAccentButtonStyle", Vai); Campo.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; Vai(); } }; Campo.TextChanged += (_, _) => Dico();
     }
@@ -23,7 +23,7 @@ public sealed partial class MainWindow
     {
         var r = new RigaVeloce((s, _) => { _bozza = ""; _scrivo = true; Dati.Metti(s); }); r.Campo.PlaceholderText = "Scrivi una cosa da fare. Con un giorno, se ce l'ha: «chiamare il tecnico venerdì»"; r.Campo.Text = _bozza; r.Dico(); r.Campo.TextChanged += (_, _) => _bozza = r.Campo.Text;
         if (_scrivo) { _scrivo = false; r.Campo.Loaded += (_, _) => { r.Campo.Focus(FocusState.Programmatic); r.Campo.Select(r.Campo.Text.Length, 0); }; } r.Campo.LostFocus += (_, _) => _scrivo = false; r.Campo.GotFocus += (_, _) => _scrivo = true; // se la pagina si ridisegna mentre scrivi, il cursore resta qui
-        r.Capito.HorizontalAlignment = HorizontalAlignment.Right; r.Capito.Margin = new(0, 0, 44, 0); r.Capito.IsHitTestVisible = false; r.Campo.Padding = new(11, 9, 230, 0);
+        r.Capito.HorizontalAlignment = HorizontalAlignment.Right; r.Capito.Margin = new(0, 0, 44, 0); r.Capito.IsHitTestVisible = false; r.Campo.Padding = new(11, 9, 230, 9);
         return Mattoni.Colonne([-1, 0], 12, new Grid { Children = { r.Campo, r.Capito } }, r.Tasto);
     }
 
@@ -40,36 +40,36 @@ public sealed partial class MainWindow
         Gruppo("IN RITARDO", aperti.Where(s => s.Al < oggi)); Gruppo("DA FINIRE OGGI", aperti.Where(s => s.Al == oggi)); Gruppo("IN CORSO", aperti.Where(s => s.Dal <= oggi && s.Al > oggi));
         Gruppo("NEI PROSSIMI GIORNI", aperti.Where(s => s.Dal > oggi && s.Dal <= oggi.AddDays(14))); Gruppo("PIÙ AVANTI, SENZA OBIETTIVO", aperti.Where(s => s.Dal > oggi.AddDays(14) && s.Obiettivo == 0)); // gli altri si vedono nel loro obiettivo
         Gruppo("FATTI OGGI", Dati.InOrdine(Dati.Ora.Step.Where(s => s.Datato && s.Fatto && (s.FattoIl == oggi || Dati.DiOggi(s))))); // restano qui fino a mezzanotte, per riaprirli
-        var fermi = Dati.Fermi; if (fermi.Length > 0)
-        {
-            var sez = Sezione("OBIETTIVI SENZA UN PROSSIMO STEP", fermi.Take(3).Select(o => Fermo(o, true))); if (fermi.Length > 3) sez.Children.Add(Mattoni.Tasto(fermi.Length == 4 ? "Vedi anche l'altro" : $"Vedi gli altri {fermi.Length - 3}", "StudioButtonStyle", () => Vai(Vista.Revisione)).At(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new(0, 4, 0, 0); })); sinistra.Children.Add(sez);
-        }
+        if (Dati.Fermi is { Length: > 0 } fermi) sinistra.Children.Add(Sezione("OBIETTIVI SENZA UN PROSSIMO STEP", fermi.Select(o => Fermo(o, true)))); // tutti, sempre (Giuseppe, 1/1/2027)
         if (sinistra.Children.Count == 0) sinistra.Children.Add(Stile.Riquadro(Box(Mu("Niente in programma. Scrivi qui sopra la prima cosa da fare.", 14), Forma.Surface, 12, T(16, 22)), "riga-elenco"));
 
         var ripetute = Dati.Ora.Step.Where(s => s.Giorni != 0).OrderBy(s => Dati.Tocca(s, oggi) ? 0 : 1).ThenBy(s => s.Id).ToArray(); var ora = ripetute.Where(s => Dati.Tocca(s, oggi)).ToArray(); var pro = Dati.Ora.Step.Where(s => s.Senza && (!s.Fatto || s.FattoIl == oggi)).OrderBy(s => s.Id).ToArray();
         var destra = Col(16, Elenco("OGNI GIORNO", ora.Length == 0 ? "" : $"{ora.Count(Dati.Chiuso)} su {ora.Length}", ripetute, "Scrivi «allenamento ogni giorno»: lo ritrovi qui ogni mattina."), Elenco("PROMEMORIA", pro.Length == 0 ? "" : pro.Count(s => !s.Fatto).ToString(), pro, "Scrivi una cosa senza giorno: resta qui finché non la segni fatta."));
         foreach (var x in new[] { sinistra, destra }) x.VerticalAlignment = VerticalAlignment.Top;
-        var corpo = Col(24, testa, Riga(), Mattoni.Colonne([-1, 344], 32, sinistra, destra)); corpo.MaxWidth = 1120; corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
+        var corpo = Col(24, testa, Riga(), Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
     }
     static StackPanel Sezione(string nome, IEnumerable<FrameworkElement> righe) => Col(8, [St(nome, "SectionLabelStyle").At(t => t.Margin = new(0, 0, 0, 4)), .. righe]);
     static Border RigaElenco(Grid g) { var b = Stile.Riquadro(Box(g, Forma.Surface, 12, T(16, 8)), "riga-elenco"); b.MinHeight = 67; return b; }
-    static TextBlock Corto(TextBlock t) { t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
-    static Strip ADestra(Strip s) { s.HorizontalAlignment = HorizontalAlignment.Right; return s; }
+    static TextBlock ACapo(TextBlock t) { t.TextWrapping = TextWrapping.Wrap; return t; }
 
     FrameworkElement Riga(Step s)
     {
         var oggi = Dati.Oggi; int tardi = oggi.DayNumber - s.Al.DayNumber; string info = s.Fatto ? "fatto" : tardi > 0 ? $"in ritardo di {tardi} g" : tardi == 0 ? "finisce oggi" : s.Dal > oggi ? (s.Dal == s.Al ? "" : "inizia ") + Dati.ColGiorno(s.Dal) : "fino al " + Dati.Breve(s.Al);
-        var nome = Mattoni.Nome(s.Nome, 15, 600, s.Fatto ? Forma.Muted : Forma.Text, () => FinestraStep(s)); nome.Height = 24;
-        return RigaElenco(Mattoni.Colonne([34, -1, 150, 241], 12, Mattoni.Spunta(s), Col(2, nome, Corto(Tx(Dati.DelloStep(s)?.Nome ?? "Senza obiettivo", 12, Forma.Muted))).At(c => c.VerticalAlignment = VerticalAlignment.Center), Mono(info, 13, tardi > 0 && !s.Fatto ? B("StudioDangerInkBrush") : null),
-            ADestra(Mattoni.Uniti(s.Fatto ? [Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(Dati.Segna(s, false)))] : [Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s))]))));
+        var nome = Mattoni.Nome(s.Nome, 15, 600, s.Fatto ? Forma.Muted : Forma.Text, () => FinestraStep(s)); nome.MinHeight = 24; nome.Padding = T(8, 2);
+        return DueRighe(Mattoni.Spunta(s), Mono(info, 13, tardi > 0 && !s.Fatto ? B("StudioDangerInkBrush") : null),
+            Mattoni.Uniti(s.Fatto ? [Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(Dati.Segna(s, false)))] : [Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s))]),
+            Col(2, nome, ACapo(Tx(Dati.DelloStep(s)?.Nome ?? "Senza obiettivo", 12, Forma.Muted))));
     }
-    /// <summary>Un obiettivo senza un prossimo step: in Oggi col pallino e la data a destra, nella revisione con la data sotto.</summary>
+    /// <summary>La riga degli elenchi (scelta di Giuseppe, 1/1/2027): sopra la data e i tasti, sotto il nome, largo quanto la riga.</summary>
+    static Border DueRighe(FrameworkElement? segno, TextBlock data, Strip tasti, FrameworkElement nome)
+    {
+        var testo = Col(6, Sides(ACapo(data), tasti), nome); testo.VerticalAlignment = VerticalAlignment.Center; var b = RigaElenco(segno is null ? Mattoni.Colonne([-1], 0, testo) : Mattoni.Colonne([34, -1], 12, segno, testo)); b.Padding = new(b.Padding.Left, 10, b.Padding.Right, 14); return b;
+    }
+    /// <summary>Un obiettivo senza un prossimo step. In Oggi ha il pallino, come gli step hanno il cerchio.</summary>
     FrameworkElement Fermo(Obiettivo o, bool pallino)
     {
-        var tasti = ADestra(Mattoni.Uniti([Mattoni.Voce("Aggiungi step", "", "Aggiungi step a " + o.Nome, () => FinestraStep(null, o.Id)), Mattoni.Voce("Dividi con Claude", "", "Dividi con Claude " + o.Nome, () => Dividi(o))]));
-        var nome = Corto(Tx(o.Nome, 15, w: 600)); bool tardi = o.Fine < Dati.Oggi;
-        return RigaElenco(pallino ? Mattoni.Colonne([34, -1, 150, 0], 12, Dot(7, Forma.LineStrong).At(d => { d.HorizontalAlignment = HorizontalAlignment.Left; d.Margin = new(5, 0, 0, 0); }), nome, Mono((tardi ? "scaduto il " : "entro ") + Dati.Breve(o.Fine), 13, tardi ? B("StudioDangerInkBrush") : null), tasti)
-            : Mattoni.Colonne([-1, 0], 16, Col(3, nome, Tx((tardi ? "doveva finire entro " : "da finire entro ") + Dati.Entro(o.Fine), 12, Forma.Muted)).At(c => c.VerticalAlignment = VerticalAlignment.Center), tasti));
+        bool tardi = o.Fine < Dati.Oggi; return DueRighe(pallino ? Dot(7, Forma.LineStrong).At(d => { d.HorizontalAlignment = HorizontalAlignment.Left; d.Margin = new(5, 0, 0, 0); }) : null, Mono((tardi ? "scaduto il " : "entro ") + Dati.Breve(o.Fine) + (o.Fine.Year == Dati.Oggi.Year ? "" : " " + o.Fine.Year), 13, tardi ? B("StudioDangerInkBrush") : null),
+            Mattoni.Uniti([Mattoni.Voce("Aggiungi step", "", "Aggiungi step a " + o.Nome, () => FinestraStep(null, o.Id)), Mattoni.Voce("Dividi con Claude", "", "Dividi con Claude " + o.Nome, () => Dividi(o)), Mattoni.Voce("Modifica", "", "Modifica " + o.Nome, () => FinestraObiettivo(o))]), ACapo(Tx(o.Nome, 15, w: 600)));
     }
     /// <summary>Scheda con le cose che si ripetono o senza data, una riga ciascuna.</summary>
     FrameworkElement Elenco(string titolo, string conto, Step[] cose, string vuoto)
@@ -98,8 +98,8 @@ public sealed partial class MainWindow
         if (tardi.Length > 0) sinistra.Children.Add(Sezione("IN RITARDO", tardi.Select(s =>
         {
             int g = oggi.DayNumber - s.Al.DayNumber; bool sicuro = false; Button via = null!; via = Mattoni.Voce("Elimina", "", "Elimina " + s.Nome, () => { if (sicuro) { Dati.Togli(s); return; } sicuro = true; ((TextBlock)((StackPanel)via.Content).Children[0]).Text = "Elimina davvero"; }); via.Foreground = B("StudioDangerInkBrush");
-            return (FrameworkElement)RigaElenco(Mattoni.Colonne([-1, 0], 16, Col(3, Corto(Tx(s.Nome, 15, w: 600)), Tx(g == 1 ? "in ritardo di un giorno" : $"in ritardo di {g} giorni", 12, B("StudioDangerInkBrush"))).At(c => c.VerticalAlignment = VerticalAlignment.Center),
-                ADestra(Mattoni.Uniti([Mattoni.Voce("A lunedì", "", "Sposta a lunedì " + s.Nome, () => Dati.Metti(s with { Al = lunedi })), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s)), via]))));
+            return (FrameworkElement)DueRighe(null, Mono(g == 1 ? "in ritardo di un giorno" : $"in ritardo di {g} giorni", 13, B("StudioDangerInkBrush")),
+                Mattoni.Uniti([Mattoni.Voce("A lunedì", "", "Sposta a lunedì " + s.Nome, () => Dati.Metti(s with { Al = lunedi })), Mattoni.Voce("Modifica", "", "Modifica " + s.Nome, () => FinestraStep(s)), via]), ACapo(Tx(s.Nome, 15, w: 600)));
         })));
         if (Dati.Fermi is { Length: > 0 } fermi) sinistra.Children.Add(Sezione("SENZA UN PROSSIMO STEP", fermi.Select(o => Fermo(o, false))));
         if (sinistra.Children.Count == 0) sinistra.Children.Add(Stile.Riquadro(Box(Mu("Niente in ritardo, e ogni obiettivo ha il suo prossimo step.", 14), Forma.Surface, 12, T(16, 22)), "riga-elenco"));
@@ -119,11 +119,11 @@ public sealed partial class MainWindow
         foreach (var o in attivi)
         {
             bool on = o.Priorita == viene; var segno = new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 18, Height = 18, StrokeThickness = 1.5, Stroke = on ? Forma.Orange : Forma.LineStrong, Fill = on ? Forma.Orange : Forma.Transparent };
-            var b = new Button { Style = S("FlatButtonStyle"), Content = Mattoni.Colonne([18, -1], 14, segno, Corto(new TextBlock { Text = o.Nome, VerticalAlignment = VerticalAlignment.Center })), Foreground = on ? Forma.Text : Forma.Muted, Background = Forma.Transparent, BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), CornerRadius = new(0), Height = 45, MinHeight = 0, MinWidth = 0, Padding = T(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+            var b = new Button { Style = S("FlatButtonStyle"), Content = Mattoni.Colonne([18, -1], 14, segno, ACapo(new TextBlock { Text = o.Nome, VerticalAlignment = VerticalAlignment.Center })), Foreground = on ? Forma.Text : Forma.Muted, Background = Forma.Transparent, BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), CornerRadius = new(0), MinHeight = 45, MinWidth = 0, Padding = T(0, 8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             AutomationProperties.SetName(b, o.Nome + (on ? ", priorità" : "")); b.Click += (_, _) => { if (on || scelte < 3) Dati.Metti(o with { Priorita = on ? null : viene }); }; pri.Children.Add(b);
         }
         pri.Children.Add(new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 12, 0, 0), Child = Mu(attivi.Length == 0 ? "Quando avrai degli obiettivi, qui ne scegli tre." : "Al massimo tre. In Oggi i loro step stanno per primi.") });
         var destra = Col(16, settimana, Stile.Riquadro(Box(pri, Forma.Surface, 16, T(20)), "scheda")); foreach (var x in new[] { sinistra, destra }) x.VerticalAlignment = VerticalAlignment.Top;
-        var corpo = Col(24, testa, Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.MaxWidth = 1120; corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
+        var corpo = Col(24, testa, Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
     }
 }

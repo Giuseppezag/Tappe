@@ -33,3 +33,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 - `Claude.cs`, `Proposta.cs`: «Dividi con Claude» usa Claude Code con l'abbonamento, come Video Creator Studio, e si ferma prima dei crediti extra. Niente entra in Tappe senza che Giuseppe lo approvi.
 - Calendario: la fascia di un obiettivo c'e' solo nelle settimane in cui ha uno step o la sua data.
 - Prove su Linux: `TAPPE_CLAUDE` = un finto Claude, `--prova-testi` legge frasi da tastiera.
+
+## Dalla 1.1.1
+- I testi non si tagliano mai: vanno a capo, in tutte le pagine. Le pagine usano tutta la larghezza.
+- Righe degli elenchi (`DueRighe`): sopra la data e i tasti, sotto il nome. In Oggi si vedono tutti gli obiettivi senza un prossimo step, con Aggiungi step, Dividi con Claude e Modifica.

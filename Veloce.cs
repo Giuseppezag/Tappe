@@ -8,14 +8,17 @@ sealed class FinestraVeloce : Window
     const int Largo = 680, Alto = 112; readonly RigaVeloce _riga; readonly Action? _chiusa; bool _via;
     public FinestraVeloce(Action? chiusa = null)
     {
-        _chiusa = chiusa; Title = "Scrittura veloce"; const string invito = "Scrivi cosa devi fare"; var sotto = Mono(invito, 12, Forma.Orange); sotto.TextTrimming = TextTrimming.CharacterEllipsis;
+        _chiusa = chiusa; Title = "Scrittura veloce"; const string invito = "Scrivi cosa devi fare"; var sotto = Mono(invito, 12, Forma.Orange); sotto.TextWrapping = TextWrapping.Wrap;
         _riga = new RigaVeloce((s, come) => { try { Dati.Accoda(s); sotto.Text = $"Aggiunto: {s.Nome}. {come}"; } catch (Exception e) { App.Log("Scrittura veloce: " + e.Message); sotto.Text = "Non riesco a salvare: " + e.Message; } });
         _riga.Campo.FontSize = 15; _riga.Campo.TextChanged += (_, _) => { if (_riga.Campo.Text.Length > 0) sotto.Text = _riga.Capito.Text.Length > 0 ? _riga.Capito.Text : invito; };
-        var radice = new Grid { Background = B("StudioWindowBrush"), RequestedTheme = ElementTheme.Dark, Padding = T(20), Children = { Col(14, Mattoni.Colonne([-1, 0], 12, _riga.Campo, _riga.Tasto), Sides(sotto, Mu("Invio aggiunge, Esc chiude"))) } };
+        var dentro = Col(14, Mattoni.Colonne([-1, 0], 12, _riga.Campo, _riga.Tasto), Sides(sotto, Mu("Invio aggiunge, Esc chiude"))); dentro.VerticalAlignment = VerticalAlignment.Top; dentro.SizeChanged += (_, e) => Alta(e.NewSize.Height + 40);
+        var radice = new Grid { Background = B("StudioWindowBrush"), RequestedTheme = ElementTheme.Dark, Padding = T(20), Children = { dentro } };
         radice.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Via(); } }; radice.Loaded += (_, _) => _riga.Campo.Focus(FocusState.Programmatic); Content = radice;
         Activated += (_, e) => { if (e.WindowActivationState.ToString() == "Deactivated") { if (_aperta) Via(); } else _riga.Campo.Focus(FocusState.Programmatic); }; Closed += (_, _) => { _via = true; _chiusa?.Invoke(); };
     }
-    bool _aperta; void Via() { if (_via) return; _via = true; DispatcherQueue.TryEnqueue(Close); }
+    /// <summary>Se quello che scrivi va a capo, la finestrella cresce.</summary>
+    void Alta(double h) { try { h = Math.Max(h, Alto); double s = Content?.XamlRoot?.RasterizationScale ?? 1; int a = (int)Math.Ceiling(h * s); if (_mostrata && Math.Abs(AppWindow.Size.Height - a) > 1) AppWindow.Resize(new() { Width = AppWindow.Size.Width, Height = a }); } catch (Exception e) { App.Log("Scrittura veloce: " + e.Message); } }
+    bool _mostrata, _aperta; void Via() { if (_via) return; _via = true; DispatcherQueue.TryEnqueue(Close); }
 
     public void Mostra()
     {
@@ -31,7 +34,7 @@ sealed class FinestraVeloce : Window
 #endif
         }
         catch (Exception e) { App.Log("Scrittura veloce: " + e.Message); }
-        Activate();
+        _mostrata = true; Activate();
 #if FINESTRE
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
 #endif
