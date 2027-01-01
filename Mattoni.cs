@@ -1,4 +1,4 @@
-using Microsoft.UI.Input; using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Automation; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using Microsoft.UI.Xaml.Shapes; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
+using Microsoft.UI.Input; using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Automation; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Controls.Primitives; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using Microsoft.UI.Xaml.Shapes; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
 using static TappeApp.P;
 namespace TappeApp;
 
@@ -36,6 +36,28 @@ static class Mattoni
     public static Button Matita(string cosa, Action go) => Nominata("\uE70F", "Modifica", cosa, go);
     public static Button ConClaude(string cosa, Action go) => Nominata("\uE945", "Dividi con Claude", cosa, go);
     static Button Nominata(string segno, string nome, string cosa, Action go) { var b = Voce("", segno, nome, go); AutomationProperties.SetName(b, $"{nome} {cosa}"); return b; }
+    /// <summary>Il calendario di uno step: rimanda di tanti giorni, o sceglie quando inizia e quando finisce. «Altro» apre obiettivo, ripetizioni e avviso.</summary>
+    public static Button Calendario(Step s, Action altro)
+    {
+        if (!s.Datato) return Nominata("\uE787", "Quando", s.Nome, altro);
+        bool fine = s.Dal <= Dati.Oggi; Flyout apri = null!; void Fatto(Action go) { apri.Hide(); go(); } // chi è già iniziato di solito cambia la fine
+        var mese = new Mese(d => Fatto(() => { if (fine) Dati.Metti(s with { Al = d }); else Dati.Metti(s with { Dal = d, Al = d.AddDays(s.Al.DayNumber - s.Dal.DayNumber) }); })); Button da = null!, a = null!;
+        void Quale(bool f) { fine = f; Strip.Light(da, !f); Strip.Light(a, f); mese.Apri(f ? s.Al : s.Dal, f && s.Dal > Dati.Oggi ? s.Dal : Dati.Oggi); }
+        da = Strip.Item("Inizio", "", -1, !fine, () => Quale(false)); a = Strip.Item("Fine", "", -1, fine, () => Quale(true)); var piu = Tasto("Obiettivo, ripetizioni, avviso", "StudioButtonStyle", () => Fatto(altro)); piu.HorizontalAlignment = HorizontalAlignment.Stretch;
+        apri = Foglio(n => Fatto(() => Dati.Rimanda(s, n)), Stile.Striscia(Strip.Of([da, a]), "scelta"), mese, piu);
+        Button b = null!; b = Nominata("\uE787", "Rimanda o cambia le date", s.Nome, () => { Quale(s.Dal <= Dati.Oggi); apri.ShowAt(b); }); return b;
+    }
+    /// <summary>Il calendario di un obiettivo: la data entro cui finirlo.</summary>
+    public static Button Calendario(Obiettivo o)
+    {
+        Flyout apri = null!; void Al(DateOnly d) { apri.Hide(); Dati.Metti(o with { Fine = d }); } var mese = new Mese(Al); apri = Foglio(n => Al((o.Fine > Dati.Oggi ? o.Fine : Dati.Oggi).AddDays(n)), St("DA FINIRE ENTRO", "SectionLabelStyle"), mese, null);
+        Button b = null!; b = Nominata("\uE787", "Cambia la data", o.Nome, () => { mese.Apri(o.Fine, Dati.Oggi); apri.ShowAt(b); }); return b;
+    }
+    static Flyout Foglio(Action<int> rimanda, FrameworkElement sopra, Mese mese, FrameworkElement? sotto)
+    {
+        var giorni = Uniti(new[] { 2, 3, 5, 7, 14, 30 }.Select(n => Voce(n.ToString(), "", $"Rimanda di {n} giorni", () => rimanda(n)).At(b => { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, $"Rimanda di {n} giorni"); }))); sopra.Margin = new(0, 8, 0, 0);
+        var tutto = Col(10, St("RIMANDA DI QUESTI GIORNI", "SectionLabelStyle"), giorni, sopra, mese); if (sotto is not null) tutto.Children.Add(sotto); var f = BoxLook.Sheet(tutto, 7 * 36, FlyoutPlacementMode.BottomEdgeAlignedRight, 14); ((ScrollViewer)f.Content).MaxHeight = 600; return f;
+    }
     /// <summary>Il cestino. Il primo clic non elimina: al posto dell'icona compare la conferma.</summary>
     public static Button Cestino(string cosa, string conferma, Action go)
     {
@@ -115,14 +137,14 @@ sealed class Linea : Grid
     readonly List<Riga> _righe = []; readonly Canvas _fondo = new() { IsHitTestVisible = false }, _date = new(); readonly DateOnly _da; readonly bool _mesi; Step[]? _prova;
     int Giorni => _mesi ? 182 : 56; double Largo => Math.Max(0, ActualWidth - Nomi); double Px => Largo / Giorni;
 
-    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> apri, Action<int> fuoco)
+    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> testo, Action<Step> apri, Action<int> fuoco)
     {
         _da = da; _mesi = mesi; ColumnDefinitions.Add(new() { Width = new(Nomi) }); ColumnDefinitions.Add(new()); RowDefinitions.Add(new() { Height = new(Testa) });
         SetColumn(_date, 1); Children.Add(_date); SetColumn(_fondo, 1); SetRow(_fondo, 1); if (step.Length > 0) SetRowSpan(_fondo, step.Length); Children.Add(_fondo);
         for (int i = 0; i < step.Length; i++)
         {
             var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = Alta }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
-            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => apri(s)), quando); nome.Padding = new(0, 4, 16, 4); SetRow(nome, i + 1); Children.Add(nome);
+            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => testo(s)), quando); nome.Padding = new(0, 4, 16, 4); SetRow(nome, i + 1); Children.Add(nome);
             var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
             b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
             b.Lascia = (p, n) => { _prova = null; fuoco(id); Dati.Cambia(Dati.Ora with { Step = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo) }); };

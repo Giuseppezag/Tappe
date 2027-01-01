@@ -114,8 +114,11 @@ static class Dati
     public static void Metti(Step[] nuovi) { if (nuovi.Length > 0) Cambia(Con(Ora, nuovi)); }
     public static void Togli(Step s) => Cambia(Ora with { Step = [.. Ora.Step.Where(x => x.Id != s.Id)] });
     public static void Togli(Obiettivo o) => Cambia(new([.. Ora.Obiettivi.Where(x => x.Id != o.Id)], [.. Ora.Step.Where(x => x.Obiettivo != o.Id)]));
-    /// <summary>Un giorno in più: chi è già iniziato (o in ritardo) si allunga almeno fino a domani, chi deve iniziare si sposta intero.</summary>
-    public static void Rimanda(Step s) { var oggi = Oggi; Metti(s.Dal > oggi ? s with { Dal = s.Dal.AddDays(1), Al = s.Al.AddDays(1) } : s with { Al = (s.Al > oggi ? s.Al : oggi).AddDays(1) }); }
+    /// <summary>Tanti giorni in più: chi è già iniziato (o in ritardo) si allunga, partendo almeno da oggi; chi deve iniziare si sposta intero.</summary>
+    public static void Rimanda(Step s, int giorni = 1) => RimandaAl(s, GiornoDa(s).AddDays(giorni));
+    /// <summary>Il giorno da cui si rimanda: l'inizio per chi deve iniziare, se no la fine.</summary>
+    public static DateOnly GiornoDa(Step s) => s.Dal > Oggi ? s.Dal : s.Al > Oggi ? s.Al : Oggi;
+    public static void RimandaAl(Step s, DateOnly d) => Metti(s.Dal > Oggi ? s with { Dal = d, Al = d.AddDays(s.Al.DayNumber - s.Dal.DayNumber) } : s with { Al = d });
 
     /// <summary>Trascinare un blocco o un suo bordo di tanti giorni. Con «dopo» slittano anche gli step successivi dello stesso obiettivo.</summary>
     public static Step[] Muovi(Step[] tutti, int id, Presa presa, int giorni, bool dopo)

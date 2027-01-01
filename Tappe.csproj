@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework><OutputType>WinExe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>latest</LangVersion>
-    <AssemblyName>Tappe</AssemblyName><RootNamespace>TappeApp</RootNamespace><Version>1.1.4</Version><Company>Giuseppe Zagaria</Company><Product>Tappe</Product>
+    <AssemblyName>Tappe</AssemblyName><RootNamespace>TappeApp</RootNamespace><Version>1.1.5</Version><Company>Giuseppe Zagaria</Company><Product>Tappe</Product>
     <NoWarn>$(NoWarn);CS8618;Uno0001;NU1701;CS0169;CS0649;CS0067;CS0108</NoWarn>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)'==''">linux-arm64</RuntimeIdentifier>
     <ApplicationIcon>Assets/Tappe.ico</ApplicationIcon><InvariantGlobalization>false</InvariantGlobalization><SatelliteResourceLanguages>it</SatelliteResourceLanguages>

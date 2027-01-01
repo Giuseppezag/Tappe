@@ -13,12 +13,15 @@ public sealed partial class MainWindow
     FrameworkElement Lato(Obiettivo aperto)
     {
         var s = Col(2, Sides(St("I TUOI OBIETTIVI", "SectionLabelStyle"), Mono(Dati.Ora.Obiettivi.Length.ToString(), 12)).At(t => t.Margin = new(12, 8, 10, 6))); s.Padding = T(12);
-        foreach (var o in Dati.Ora.Obiettivi)
+        // prima quelli che vanno avanti, poi quelli fermi, dal più vicino (Giuseppe, 1/1/2027)
+        var fermi = Dati.Fermi; var vanno = Dati.Ora.Obiettivi.Where(o => !fermi.Any(f => f.Id == o.Id)).ToArray();
+        foreach (var o in vanno.Concat(fermi))
         {
-            bool on = o.Id == aperto.Id; var b = Web(Sides(Mattoni.Colonne([7, -1], 10, Dot(7, Mattoni.Tinta(StatoDi(o), Forma.LineStrong)), new TextBlock { Text = o.Nome, TextWrapping = TextWrapping.Wrap }), Tx(Dati.Suoi(o.Id).Count(x => !x.Fatto).ToString(), 12, Forma.Muted)), on ? Forma.Raised : Forma.Transparent, on ? Forma.Text : Forma.Muted, null, Stile.Mis("voci-lato", "angoli", 6), Stile.Mis("voci-lato", "alto", 32), Stile.Mis("voci-lato", "lati", 10), Stile.Mis("voci-lato", "testo", 13.5), 400);
+            if (fermi.Length > 0 && o.Id == fermi[0].Id) s.Children.Add(Sides(St("SENZA UN PROSSIMO STEP", "SectionLabelStyle"), Mono(fermi.Length.ToString(), 12)).At(t => t.Margin = new(12, vanno.Length > 0 ? 18 : 4, 10, 6)));
+            bool on = o.Id == aperto.Id; var b = Web(Sides(Mattoni.Colonne([7, -1], 10, Dot(7, Mattoni.Tinta(StatoDi(o), Forma.LineStrong)), new TextBlock { Text = o.Nome, TextWrapping = TextWrapping.Wrap }), Tx(Dati.Suoi(o.Id).Count(x => !x.Fatto) is > 0 and var n ? n.ToString() : "", 12, Forma.Muted)), on ? Forma.Raised : Forma.Transparent, on ? Forma.Text : Forma.Muted, null, Stile.Mis("voci-lato", "angoli", 6), Stile.Mis("voci-lato", "alto", 32), Stile.Mis("voci-lato", "lati", 10), Stile.Mis("voci-lato", "testo", 13.5), 400);
             b.MinHeight = b.Height; b.Height = double.NaN; b.Padding = T(b.Padding.Left, 6); b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; AutomationProperties.SetName(b, o.Nome); b.Click += (_, _) => { _scroll = null; Apri(o.Id); }; s.Children.Add(b);
         }
-        s.Children.Add(Mattoni.Tasto("Nuovo obiettivo", "StudioButtonStyle", () => FinestraObiettivo(null)).At(b => { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.Margin = new(0, 14, 0, 0); }));
+        s.Children.Add(Mattoni.Tasto("Nuovo obiettivo", "StudioButtonStyle", () => NuovoObiettivo()).At(b => { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.Margin = new(0, 14, 0, 0); }));
         return new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 0, 1, 0), Child = new ScrollViewer { Content = s, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
     }
 
@@ -26,7 +29,7 @@ public sealed partial class MainWindow
     {
         var step = Dati.Di(o.Id); var tutti = Dati.Suoi(o.Id); int restano = o.Fine.DayNumber - Dati.Oggi.DayNumber; bool mesi = Dati.Scelte.Mesi;
         var testa = Sides(Col(4, Titolo(o.Nome).At(t => t.TextWrapping = TextWrapping.Wrap), Tx("Da finire entro " + Dati.Entro(o.Fine), 14, Forma.Muted)),
-            Row(12, Mattoni.Uniti([Mattoni.Voce("", "\uE7A7", "Indietro", Dati.Torna, Dati.Indietro), Mattoni.Voce("", "\uE7A6", "Avanti", Dati.Rifai, Dati.Avanti)]), Mattoni.Uniti([Mattoni.ConClaude(o.Nome, () => Dividi(o)), Mattoni.Matita(o.Nome, () => FinestraObiettivo(o)), Mattoni.Cestino(o.Nome, Conferma(o), () => Dati.Togli(o))]), Mattoni.Tasto("Aggiungi step", "StudioAccentButtonStyle", () => FinestraStep(null))));
+            Row(12, Mattoni.Uniti([Mattoni.Voce("", "\uE7A7", "Indietro", Dati.Torna, Dati.Indietro), Mattoni.Voce("", "\uE7A6", "Avanti", Dati.Rifai, Dati.Avanti)]), Mattoni.Uniti([Mattoni.ConClaude(o.Nome, () => Dividi(o)), Mattoni.Calendario(o), Mattoni.Matita(o.Nome, () => Testo(o)), Mattoni.Cestino(o.Nome, Conferma(o), () => Dati.Togli(o))]), Mattoni.Tasto("Aggiungi step", "StudioAccentButtonStyle", () => FinestraStep(null))));
         var numeri = Row(40, Mattoni.Numero("STEP FATTI", $"{tutti.Count(s => s.Fatto)}/{tutti.Length}", true, new Grid { Height = 16, Children = { Mattoni.Trattini(tutti, 480).At(t => t.VerticalAlignment = VerticalAlignment.Center) } }),
             Mattoni.Numero("GIORNI CHE RESTANO", Math.Max(0, restano).ToString(), false, Mu(restano < 0 ? "la data è passata" : step.Any(s => s.Al > o.Fine) ? "uno step finisce dopo la data" : tutti.Length == 0 ? "ancora nessuno step" : "gli step ci stanno tutti")));
         foreach (var x in numeri.Children.OfType<FrameworkElement>()) x.VerticalAlignment = VerticalAlignment.Top;
@@ -34,8 +37,8 @@ public sealed partial class MainWindow
         void Scala(bool m) { if (m == mesi) return; Dati.Imposta(Dati.Scelte with { Mesi = m }, false); Inizio(); Ridisegna(); } void Scorri(int n) { _da = mesi ? _da.AddMonths(n) : _da.AddDays(14 * n); Ridisegna(); }
         var comandi = Sides(St("STEP NEL TEMPO", "SectionLabelStyle"), Row(16, Mattoni.Interruttore("Sposta anche gli step dopo", Dati.Scelte.Dopo, v => Dati.Imposta(Dati.Scelte with { Dopo = v }, false)),
             Stile.Striscia(Strip.Of([Strip.Item("Settimane", "", -1, !mesi, () => Scala(false)), Strip.Item("Mesi", "", -1, mesi, () => Scala(true))]), "scelta"), Mattoni.Uniti([Mattoni.Voce("", "\uE76B", "Prima", () => Scorri(-1)), Mattoni.Voce("Oggi", "", "Torna a oggi", () => { Inizio(); Ridisegna(); }), Mattoni.Voce("", "\uE76C", "Dopo", () => Scorri(1))])));
-        _linea = new Linea(step, _da, mesi, FinestraStep, id => _fuoco = id);
-        var fondo = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 14, 0, 0), Child = Mu(step.Length == 0 ? "Aggiungi il primo step e scegli i suoi giorni." : "Trascina un blocco per spostarlo, i suoi bordi per allungarlo. Clicca il nome per cambiarlo, il cerchio quando è fatto.") };
+        _linea = new Linea(step, _da, mesi, Testo, FinestraStep, id => _fuoco = id);
+        var fondo = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 14, 0, 0), Child = Mu(step.Length == 0 ? "Aggiungi il primo step e scegli i suoi giorni." : "Trascina un blocco per spostarlo, i suoi bordi per allungarlo. Clicca il nome per cambiare il testo, il blocco per le altre opzioni, il cerchio quando è fatto.") };
         var scheda = Stile.Riquadro(Box(Col(0, comandi.At(c => c.Margin = new(0, 0, 0, 16)), _linea, fondo), Forma.Surface, 16, T(20)), "scheda");
         var corpo = Col(24, testa, numeri, scheda); var altri = Dati.InOrdine(Dati.Ora.Step.Where(s => s.Obiettivo == o.Id && !s.Datato)).ToArray();
         if (altri.Length > 0) corpo.Children.Add(Elenco("SENZA DATA E CHE SI RIPETONO", altri.Length.ToString(), altri, "")); corpo.Padding = new(32, 28, 32, 48); return Mattoni.Colonne([264, -1], 0, Lato(o), Scorre(corpo));
@@ -44,7 +47,7 @@ public sealed partial class MainWindow
     /// <summary>Titolo a puntini (scelta di Giuseppe, 31/12/2026).</summary>
     FrameworkElement PaginaVuota()
     {
-        var s = Col(16, Tx("Da dove parti?", 40, w: 800, f: Forma.Dot), Tx("Scrivi un obiettivo, poi dividilo in step.", 16, Forma.Muted), Mattoni.Tasto("Nuovo obiettivo", "StudioAccentButtonStyle", () => FinestraObiettivo(null))); foreach (var x in s.Children.OfType<FrameworkElement>()) x.HorizontalAlignment = HorizontalAlignment.Center; s.VerticalAlignment = VerticalAlignment.Center;
+        var s = Col(16, Tx("Da dove parti?", 40, w: 800, f: Forma.Dot), Tx("Scrivi un obiettivo, poi dividilo in step.", 16, Forma.Muted), Mattoni.Tasto("Nuovo obiettivo", "StudioAccentButtonStyle", () => NuovoObiettivo())); foreach (var x in s.Children.OfType<FrameworkElement>()) x.HorizontalAlignment = HorizontalAlignment.Center; s.VerticalAlignment = VerticalAlignment.Center;
         var b = Stile.Riquadro(Box(s, Forma.Surface, 16, T(48), Forma.Line), "vuoto"); b.MaxWidth = 760; b.Height = 340; b.Margin = T(32); b.VerticalAlignment = VerticalAlignment.Center; return b;
     }
 
