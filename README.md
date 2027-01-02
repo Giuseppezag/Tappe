@@ -61,3 +61,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.1.12
 - I trattini degli step si riempiono da sinistra, qualunque step si chiuda.
 - Gli step senza data e che si ripetono si riordinano trascinandoli (`RigaMobile`). L'ordine e' quello dell'elenco `Step` nei dati.
+
+## Dalla 1.1.13
+- Il cestino non cambia scritta: apre una finestrella di conferma accanto al tasto (`Mattoni.Cestino`). Vale ovunque.
+- Sulle righe da riordinare il puntatore resta quello normale.

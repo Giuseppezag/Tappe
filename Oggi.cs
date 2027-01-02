@@ -71,7 +71,7 @@ public sealed partial class MainWindow
     FrameworkElement Fatta(Step s, DateOnly? il)
     {
         bool ripete = s.Giorni != 0; var nome = Mattoni.Nome(s.Nome, 15, 600, Forma.Text); var tasti = new List<UIElement> { Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(ripete ? s with { Volte = [.. s.Volte!.Where(d => d != il)] } : Dati.Segna(s, false))) };
-        if (!ripete) tasti.Add(Mattoni.Cestino(s.Nome, "Elimina davvero", () => Dati.Togli(s))); // di chi si ripete si riapre solo quel giorno: eliminarlo toglierebbe anche i prossimi
+        if (!ripete) tasti.Add(Mattoni.Cestino(s.Nome, "Eliminare questo step?", () => Dati.Togli(s))); // di chi si ripete si riapre solo quel giorno: eliminarlo toglierebbe anche i prossimi
         return DueRighe(Mattoni.Cerchio(Fase.Fatto).At(c => c.HorizontalAlignment = HorizontalAlignment.Left), Mono(ripete ? Dati.Quali(s.Giorni) : s.Senza ? "promemoria" : "previsto " + Dati.Dal_Al(s), 13), Mattoni.Uniti(tasti), Col(2, nome, ACapo(Tx(Dati.DelloStep(s)?.Nome ?? "Senza obiettivo", 12, Forma.Muted))));
     }
     static string NienteOggi(Step[] aperti) => Dati.Ora.Step.Any(s => Dati.Tocca(s, Dati.Oggi)) ? "Oggi hai solo le cose di ogni giorno, qui a destra." : aperti.FirstOrDefault(s => s.Dal > Dati.Oggi) is { } p ? $"Per oggi non c'è niente. La prossima cosa è {(p.Dal == Dati.Oggi.AddDays(1) ? "domani" : Dati.ConGiorno(p.Dal).ToLowerInvariant())}." : "Per oggi non c'è niente.";
@@ -84,7 +84,7 @@ public sealed partial class MainWindow
         var oggi = Dati.Oggi; int tardi = oggi.DayNumber - s.Al.DayNumber; string info = s.Fatto ? "fatto" : tardi > 0 ? $"in ritardo di {tardi} g" : tardi == 0 ? "finisce oggi" : s.Dal == s.Al ? "un giorno solo" : "fino al " + Dati.Breve(s.Al);
         var nome = Mattoni.Nome(s.Nome, 15, 600, s.Fatto ? Forma.Muted : Forma.Text);
         return DueRighe(Mattoni.Spunta(s), Mono(info, 13, tardi > 0 && !s.Fatto ? B("StudioDangerInkBrush") : null),
-            Mattoni.Uniti(s.Fatto ? [Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(Dati.Segna(s, false)))] : [Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Elimina davvero", () => Dati.Togli(s))]),
+            Mattoni.Uniti(s.Fatto ? [Mattoni.Voce("Riapri", "", "Riapri " + s.Nome, () => Dati.Metti(Dati.Segna(s, false)))] : [Mattoni.Voce("Rimanda di un giorno", "", "Rimanda di un giorno " + s.Nome, () => Dati.Rimanda(s)), Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Eliminare questo step?", () => Dati.Togli(s))]),
             Col(2, nome, ACapo(Tx(Dati.DelloStep(s)?.Nome ?? "Senza obiettivo", 12, Forma.Muted))));
     }
     /// <summary>La riga degli elenchi (scelta di Giuseppe, 1/1/2027): sopra la data e i tasti, sotto il nome, largo quanto la riga.</summary>
@@ -92,7 +92,7 @@ public sealed partial class MainWindow
     {
         var testo = Col(6, Sides(ACapo(data), tasti), nome); testo.VerticalAlignment = VerticalAlignment.Center; var b = RigaElenco(segno is null ? Mattoni.Colonne([-1], 0, testo) : Mattoni.Colonne([34, -1], 12, segno, testo)); b.Padding = new(b.Padding.Left, 10, b.Padding.Right, 14); return b;
     }
-    static string Conferma(Obiettivo o) => Dati.Ora.Step.Count(s => s.Obiettivo == o.Id) switch { 0 => "Elimina davvero", 1 => "Elimina anche il suo step", var n => $"Elimina anche i suoi {n} step" };
+    static string Conferma(Obiettivo o) => Dati.Ora.Step.Count(s => s.Obiettivo == o.Id) switch { 0 => "Eliminare questo obiettivo?", 1 => "Eliminare questo obiettivo e il suo step?", var n => $"Eliminare questo obiettivo e i suoi {n} step?" };
     /// <summary>Un obiettivo senza un prossimo step, nella revisione.</summary>
     FrameworkElement Fermo(Obiettivo o)
     {
@@ -109,7 +109,7 @@ public sealed partial class MainWindow
             bool oggi = s.Giorni == 0 || Dati.Tocca(s, Dati.Oggi), fatto = Dati.Chiuso(s); var nome = Mattoni.Nome(s.Nome, 14, 400, fatto || !oggi ? Forma.Muted : Forma.Text); nome.Padding = T(0, 4); var testo = Col(2, nome);
             if (s.Giorni != 0 && !oggi) testo.Children.Add(Mono(Dati.Quali(s.Giorni), 12).At(t => t.Margin = new(0, 0, 0, 4)));
             else if (s.Giorni != 0) { var p = Row(4); p.Margin = new(0, 0, 0, 6); for (int i = 6; i >= 0; i--) { var d = Dati.Oggi.AddDays(-i); p.Children.Add(Dot(6, Dati.FattaIl(s, d) ? Forma.Green : Dati.Tocca(s, d) ? Forma.LineStrong : Forma.Line)); } ToolTipService.SetToolTip(p, "Gli ultimi sette giorni"); testo.Children.Add(p); }
-            testo.VerticalAlignment = VerticalAlignment.Center; var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))]);
+            testo.VerticalAlignment = VerticalAlignment.Center; var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Eliminare questo step?", () => Dati.Togli(s))]);
             bool mobile = cose.Length > 1; var riga = new RigaMobile(s.Id, l, () => _scroll, Dati.Ordina) { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), MinHeight = 45 }; riga.Children.Add(Mattoni.Colonne([34, -1, 0, 0], 4, oggi ? Mattoni.Spunta(s) : Dot(7, Forma.LineStrong).At(d => { d.HorizontalAlignment = HorizontalAlignment.Left; d.Margin = new(5, 0, 0, 0); }), testo, mobile ? RigaMobile.Presa().At(p => p.Margin = new(0, 0, 8, 0)) : new Grid(), tasti)); riga.Padding = T(0, 8); l.Children.Add(riga);
         }
         return Stile.Riquadro(Box(l, Forma.Surface, 16, T(20, 16)), "scheda");
@@ -128,7 +128,7 @@ public sealed partial class MainWindow
         {
             int g = oggi.DayNumber - s.Al.DayNumber;
             return (FrameworkElement)DueRighe(null, Mono(g == 1 ? "in ritardo di un giorno" : $"in ritardo di {g} giorni", 13, B("StudioDangerInkBrush")),
-                Mattoni.Uniti([Mattoni.Voce("A lunedì", "", "Sposta a lunedì " + s.Nome, () => Dati.Metti(s with { Al = lunedi })), Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Elimina davvero", () => Dati.Togli(s))]), ACapo(Tx(s.Nome, 15, w: 600)));
+                Mattoni.Uniti([Mattoni.Voce("A lunedì", "", "Sposta a lunedì " + s.Nome, () => Dati.Metti(s with { Al = lunedi })), Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Eliminare questo step?", () => Dati.Togli(s))]), ACapo(Tx(s.Nome, 15, w: 600)));
         })));
         if (Dati.Fermi is { Length: > 0 } fermi) sinistra.Children.Add(Sezione("SENZA UN PROSSIMO STEP", fermi.Select(o => Fermo(o))));
         if (sinistra.Children.Count == 0) sinistra.Children.Add(Stile.Riquadro(Box(Mu("Niente in ritardo, e ogni obiettivo ha il suo prossimo step.", 14), Forma.Surface, 12, T(16, 22)), "riga-elenco"));

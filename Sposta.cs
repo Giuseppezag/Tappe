@@ -1,14 +1,14 @@
-using Microsoft.UI.Input; using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
+using Microsoft.UI.Xaml; using Microsoft.UI.Xaml.Controls; using Microsoft.UI.Xaml.Input; using Microsoft.UI.Xaml.Media; using VideoCreatorStudio; using VideoCreatorStudio.Controls;
 using static TappeApp.P;
 namespace TappeApp;
 
-/// <summary>Una riga che si trascina su e giù nel suo elenco (Giuseppe, 2/1/2027). Le altre le fanno posto; l'ordine nuovo si salva quando si lascia.</summary>
+/// <summary>Una riga che si trascina su e giù nel suo elenco (Giuseppe, 2/1/2027). Le altre le fanno posto; il puntatore resta quello normale; l'ordine nuovo si salva quando si lascia.</summary>
 sealed class RigaMobile : Grid
 {
     readonly int _id; readonly Panel _elenco; readonly Func<ScrollViewer?> _pagina; readonly Action<int[]> _ordina;
     readonly TranslateTransform _spinta = new(); RigaMobile[] _righe = []; double[] _cime = []; int _da, _a; double _y0, _schermo; bool _giu, _mosso; DispatcherTimer? _bordo;
 
-    public RigaMobile(int id, Panel elenco, Func<ScrollViewer?> pagina, Action<int[]> ordina) { _id = id; _elenco = elenco; _pagina = pagina; _ordina = ordina; Background = Forma.Transparent; RenderTransform = _spinta; PointerEntered += SuEntered; PointerPressed += SuPressed; PointerMoved += SuMoved; PointerReleased += SuReleased; PointerCaptureLost += SuCaptureLost; }
+    public RigaMobile(int id, Panel elenco, Func<ScrollViewer?> pagina, Action<int[]> ordina) { _id = id; _elenco = elenco; _pagina = pagina; _ordina = ordina; Background = Forma.Transparent; RenderTransform = _spinta; PointerPressed += SuPressed; PointerMoved += SuMoved; PointerReleased += SuReleased; PointerCaptureLost += SuCaptureLost; }
     /// <summary>I sei puntini che dicono «questa si trascina».</summary>
     public static FrameworkElement Presa()
     {
@@ -17,7 +17,6 @@ sealed class RigaMobile : Grid
     }
 
     double Y() => _elenco.TransformToVisual(null).TransformPoint(new(0, 0)).Y; // dove sta l'elenco sullo schermo: cambia se la pagina scorre
-    void SuEntered(object da, PointerRoutedEventArgs e) => ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.SizeNorthSouth);
     void SuPressed(object da, PointerRoutedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return; _righe = [.. _elenco.Children.OfType<RigaMobile>()]; if (_righe.Length < 2) return;

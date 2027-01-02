@@ -58,14 +58,12 @@ static class Mattoni
         var giorni = Uniti(new[] { 2, 3, 5, 7, 14, 30 }.Select(n => Voce(n.ToString(), "", $"Rimanda di {n} giorni", () => rimanda(n)).At(b => { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, $"Rimanda di {n} giorni"); }))); sopra.Margin = new(0, 8, 0, 0);
         var tutto = Col(10, St("RIMANDA DI QUESTI GIORNI", "SectionLabelStyle"), giorni, sopra, mese); var f = BoxLook.Sheet(tutto, 7 * 36, FlyoutPlacementMode.BottomEdgeAlignedRight, 14); ((ScrollViewer)f.Content).MaxHeight = 600; return f;
     }
-    /// <summary>Il cestino. Il primo clic non elimina: al posto dell'icona compare la conferma.</summary>
-    public static Button Cestino(string cosa, string conferma, Action go)
+    /// <summary>Il cestino. Il tasto non cambia mai: si apre una finestrella che chiede conferma (Giuseppe, 2/1/2027).</summary>
+    public static Button Cestino(string cosa, string domanda, Action go)
     {
-        bool sicuro = false; Button b = null!; b = Nominata("\uE74D", "Elimina", cosa, () =>
-        {
-            if (sicuro) { go(); return; } sicuro = true; b.Content = new TextBlock { Text = conferma, FontWeight = W(600), VerticalAlignment = VerticalAlignment.Center }; b.Width = double.NaN; b.Padding = T(14, 0); ToolTipService.SetToolTip(b, null); AutomationProperties.SetName(b, $"{conferma}: {cosa}");
-        });
-        b.Foreground = B("StudioDangerInkBrush"); return b;
+        Flyout apri = null!; var no = Tasto("Annulla", "UndoButtonStyle", () => apri.Hide()); var si = Tasto("Elimina", "DangerButtonStyle", () => { apri.Hide(); go(); });
+        apri = BoxLook.Sheet(Col(16, Col(6, Tx(domanda, 15, w: 600, wrap: true), Mu(cosa, 13)), Sides(no, si)), 300, FlyoutPlacementMode.BottomEdgeAlignedRight, 16); apri.Opened += (_, _) => no.Focus(FocusState.Programmatic);
+        Button b = null!; b = Nominata("\uE74D", "Elimina", cosa, () => apri.ShowAt(b)); b.Foreground = B("StudioDangerInkBrush"); return b;
     }
     public static Strip Uniti(IEnumerable<UIElement> voci) => Stile.Striscia(Strip.Of(voci), "tasti-vicini");
     public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
@@ -144,7 +142,7 @@ sealed class Linea : Grid
             var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = 60 }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 3); Children.Add(linea);
             var quando = Mono(Dati.Dal_Al(s), 12); quando.HorizontalAlignment = HorizontalAlignment.Left;
             var chi = Col(2, Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text), quando); chi.VerticalAlignment = VerticalAlignment.Center;
-            var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => apri(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))]); tasti.HorizontalAlignment = HorizontalAlignment.Right; tasti.VerticalAlignment = VerticalAlignment.Center; SetColumn(tasti, 1); SetColumnSpan(tasti, 2); SetRow(tasti, i + 1); Canvas.SetZIndex(tasti, 1); Children.Add(tasti); // a cavallo di due colonne: «Elimina» è più largo del cestino
+            var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => apri(s)), Mattoni.Cestino(s.Nome, "Eliminare questo step?", () => Dati.Togli(s))]); tasti.HorizontalAlignment = HorizontalAlignment.Right; tasti.VerticalAlignment = VerticalAlignment.Center; SetColumn(tasti, 1); SetColumnSpan(tasti, 2); SetRow(tasti, i + 1); Canvas.SetZIndex(tasti, 1); Children.Add(tasti); // a cavallo di due colonne: «Elimina» è più largo del cestino
             var nome = Mattoni.Colonne([34, -1], 6, Mattoni.Spunta(s), chi); nome.Padding = new(0, 8, 16, 8); SetRow(nome, i + 1); Children.Add(nome);
             var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
             b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
