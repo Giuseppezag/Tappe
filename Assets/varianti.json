@@ -312,6 +312,7 @@
         "angoli": 9,
         "lati": 12,
         "testo": 12,
+        "Barra|alto": 2,
         "scritta": "#FFC4C4C8"
       }
     },
@@ -323,6 +324,7 @@
         "angoli": 9,
         "lati": 12,
         "testo": 12,
+        "Barra|alto": 2,
         "scritta": "#FFC4C4C8"
       }
     },
@@ -334,6 +336,7 @@
         "angoli": 12,
         "lati": 12,
         "testo": 12,
+        "Barra|alto": 3,
         "fondo": "#26FF6B1A",
         "scritta": "#FFFFFFFF",
         "bordo": "#B2FF6B1A"
@@ -381,56 +384,115 @@
     {
       "id": "barra-alto",
       "variante": "Video Creator Studio | Logo, sigla a puntini, pallino",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 72,
+        "Logo|lato": 26,
+        "Nome|testo": 22,
+        "Pallino|lato": 7
+      }
     },
     {
       "id": "barra-alto",
       "variante": "Morph | Solo logo",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 72,
+        "Logo|lato": 28
+      }
     },
     {
       "id": "barra-alto",
       "variante": "MyStream | Sigla a puntini e pallino",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 72,
+        "Nome|testo": 22,
+        "Pallino|lato": 7
+      }
     },
     {
       "id": "barra-alto",
       "variante": "MirrorLink | Logo e frase",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 72,
+        "Logo|lato": 28,
+        "Frase|testo": 14
+      }
     },
     {
       "id": "barra-alto",
       "variante": "Jarvis | Nome intero a puntini, senza linea",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 56,
+        "Nome|testo": 20,
+        "Pallino|lato": 7
+      }
     },
     {
       "id": "barra-alto",
       "variante": "Offerte Telegram | Logo e canale in uso",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 56,
+        "Logo|lato": 28,
+        "Nome|testo": 16,
+        "Frase|testo": 11
+      }
     },
     {
       "id": "barra-alto",
       "variante": "Retro | Nome a puntini, ricerca, azione",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 52,
+        "Nome|testo": 22
+      }
     },
     {
       "id": "barra-finestra",
       "variante": "Forma | Unita, con tre tasti uguali in una striscia",
-      "misure": {}
+      "misure": {
+        "Altezza della barra|alto": 72,
+        "Larghezza dei tasti|largo": 40,
+        "Altezza dei tasti|alto": 32
+      }
     },
     {
       "id": "barra-finestra",
       "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Offerte Telegram | Unita alla barra dell'app",
-      "misure": {}
+      "misure": {
+        "Altezza della barra|alto": 72,
+        "Larghezza dei tasti|largo": 46,
+        "Altezza dei tasti|alto": 32
+      }
     },
     {
       "id": "barra-finestra",
       "variante": "Jarvis | Unita, senza il filo chiaro attorno alla finestra",
-      "misure": {}
+      "misure": {
+        "Altezza della barra|alto": 56,
+        "Larghezza dei tasti|largo": 46,
+        "Altezza dei tasti|alto": 32
+      }
     },
     {
       "id": "barra-finestra",
       "variante": "Retro | Unita, con tasti suoi alti quanto la barra",
+      "misure": {
+        "Altezza della barra|alto": 52,
+        "Larghezza dei tasti|largo": 46,
+        "Altezza dei tasti|alto": 52
+      }
+    },
+    {
+      "id": "scorrimento",
+      "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Jarvis | Quella di Windows",
+      "misure": {}
+    },
+    {
+      "id": "scorrimento",
+      "variante": "Offerte Telegram | Sottile, del canale",
+      "misure": {}
+    },
+    {
+      "id": "scorrimento",
+      "variante": "Retro | Scura, staccata dal bordo",
       "misure": {}
     },
     {
@@ -573,17 +635,31 @@
     {
       "id": "interruttore",
       "variante": "Video Creator Studio | Nome a sinistra, interruttore in fondo a destra",
-      "misure": {}
+      "misure": {
+        "Nome|testo": 14,
+        "Altezza|alto": 20,
+        "Larghezza|largo": 40,
+        "Pallino|lato": 12
+      }
     },
     {
       "id": "interruttore",
       "variante": "Morph+MyStream+MirrorLink+Jarvis | Quello di Windows",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 20,
+        "Larghezza|largo": 40,
+        "Pallino|lato": 12,
+        "Parola|testo": 14
+      }
     },
     {
       "id": "interruttore",
       "variante": "Offerte Telegram | Più grande, col colore del canale",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 26,
+        "Larghezza|largo": 44,
+        "Pallino|lato": 18
+      }
     },
     {
       "id": "tendina",
@@ -627,17 +703,31 @@
     {
       "id": "spunta",
       "variante": "Video Creator Studio | Cerchio che dice anche lo stato",
-      "misure": {}
+      "misure": {
+        "Grandezza|lato": 18,
+        "Bordo|filo": 1.5,
+        "Segno|testo": 10
+      }
     },
     {
       "id": "spunta",
-      "variante": "Morph | Quella di Windows",
-      "misure": {}
+      "variante": "Morph+Video Creator Studio+Jarvis | Quella di Windows",
+      "misure": {
+        "Grandezza|lato": 20,
+        "Angoli|angoli": 4,
+        "Bordo|filo": 1,
+        "Segno|testo": 12
+      }
     },
     {
       "id": "spunta",
       "variante": "Offerte Telegram | Quadrata col colore del canale",
-      "misure": {}
+      "misure": {
+        "Grandezza|lato": 20,
+        "Angoli|angoli": 6,
+        "Bordo|filo": 1.5,
+        "Segno|testo": 11
+      }
     },
     {
       "id": "cursore",
@@ -647,12 +737,20 @@
     {
       "id": "cursore",
       "variante": "Jarvis+MyStream | Quello di Windows",
-      "misure": {}
+      "misure": {
+        "Nome|testo": 14,
+        "Linea|alto": 4,
+        "Pallino|lato": 20,
+        "Cerchietto dentro|lato": 12
+      }
     },
     {
       "id": "cursore",
       "variante": "Retro | Linea sottile, pallino bianco",
-      "misure": {}
+      "misure": {
+        "Linea|alto": 3,
+        "Pallino|lato": 14
+      }
     },
     {
       "id": "campo-testo",
@@ -704,6 +802,16 @@
         "fondo": "#FF1D1D1F",
         "bordo": "#FF252527"
       }
+    },
+    {
+      "id": "selezione",
+      "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Jarvis | Arancione",
+      "misure": {}
+    },
+    {
+      "id": "selezione",
+      "variante": "Offerte Telegram+Retro | Quella di Windows, blu",
+      "misure": {}
     },
     {
       "id": "titolo",
@@ -878,6 +986,9 @@
       "misure": {
         "angoli": 16,
         "testo": 14,
+        "Altezza|alto": 26,
+        "Larghezza|largo": 44,
+        "Pallino|lato": 18,
         "fondo": "#FF18181A"
       }
     },
@@ -909,6 +1020,8 @@
         "angoli": 14,
         "margine": 12,
         "testo": 24,
+        "Barra|alto": 3,
+        "Angoli|angoli": 1.5,
         "fondo": "#FF18181A"
       }
     },
@@ -946,22 +1059,46 @@
     {
       "id": "copertina",
       "variante": "MyStream | Locandina con bordo",
-      "misure": {}
+      "misure": {
+        "Larghezza|largo": 168,
+        "Altezza|alto": 252,
+        "Angoli|angoli": 14,
+        "Bordo|filo": 1,
+        "Nome|testo": 14
+      }
     },
     {
       "id": "copertina",
       "variante": "MyStream | Larga, per continuare a guardare",
-      "misure": {}
+      "misure": {
+        "Larghezza|largo": 300,
+        "Altezza|alto": 169,
+        "Angoli|angoli": 14,
+        "Play|lato": 44,
+        "Segno|testo": 16,
+        "Barra|alto": 3,
+        "Nome|testo": 14
+      }
     },
     {
       "id": "copertina",
       "variante": "Retro | Gioco con riga del colore della console",
-      "misure": {}
+      "misure": {
+        "Larghezza|largo": 168,
+        "Altezza|alto": 224,
+        "Riga|largo": 4,
+        "Play|lato": 42,
+        "Segno|testo": 15,
+        "Nome|testo": 13.5
+      }
     },
     {
       "id": "vuoto",
       "variante": "Morph | Zona tratteggiata dove trascinare",
-      "misure": {}
+      "misure": {
+        "Angoli|angoli": 16,
+        "Bordo|filo": 1.5
+      }
     },
     {
       "id": "vuoto",
@@ -1002,47 +1139,88 @@
     {
       "id": "avanzamento",
       "variante": "Video Creator Studio | Gialla a righe che scorrono, verde alla fine",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 10
+      }
     },
     {
       "id": "avanzamento",
       "variante": "Morph | Arancione piena",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 6,
+        "Angoli|angoli": 3
+      }
     },
     {
       "id": "avanzamento",
       "variante": "MyStream | Sottile, verde se finito",
-      "misure": {}
+      "misure": {
+        "Barra|alto": 3,
+        "Angoli|angoli": 1.5
+      }
     },
     {
       "id": "avanzamento",
       "variante": "Jarvis | Quella di Windows",
+      "misure": {
+        "Altezza|alto": 3,
+        "Linea vuota|alto": 1,
+        "Angoli|angoli": 1.5
+      }
+    },
+    {
+      "id": "rotellina",
+      "variante": "Video Creator Studio+MirrorLink | Cerchio di Windows",
       "misure": {}
+    },
+    {
+      "id": "messaggio",
+      "variante": "Video Creator Studio+Morph+MyStream+MirrorLink | Quello di Windows",
+      "misure": {
+        "Angoli|angoli": 4
+      }
     },
     {
       "id": "stato",
       "variante": "Morph | Pallino e parola dello stesso colore",
-      "misure": {}
+      "misure": {
+        "Pallino|lato": 8,
+        "Parola|testo": 12
+      }
     },
     {
       "id": "stato",
       "variante": "MirrorLink | Pillola con menu, sopra il video",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 36,
+        "Pallino|lato": 6,
+        "Parola|testo": 12
+      }
     },
     {
       "id": "stato",
       "variante": "Offerte Telegram | Pillola grigia col pallino",
-      "misure": {}
+      "misure": {
+        "Altezza|alto": 28,
+        "Pallino|lato": 6,
+        "Parola|testo": 11
+      }
     },
     {
       "id": "stato",
       "variante": "Retro | Pallino della console",
-      "misure": {}
+      "misure": {
+        "Pallino|lato": 7,
+        "Parola|testo": 13.5
+      }
     },
     {
       "id": "bollino",
       "variante": "Video Creator Studio | Pastiglie colorate da togliere",
-      "misure": {}
+      "misure": {
+        "angoli": 16,
+        "testo": 13
+      }
     },
     {
       "id": "bollino",
@@ -1153,6 +1331,9 @@
       "misure": {
         "angoli": 12,
         "margine": 2,
+        "Altezza delle voci|alto": 34,
+        "Angoli delle voci|angoli": 8,
+        "testo": 14,
         "fondo": "#FF18181A",
         "bordo": "#FF45454C"
       }
@@ -1163,6 +1344,9 @@
       "misure": {
         "angoli": 8,
         "margine": 2,
+        "Altezza delle voci|alto": 34,
+        "Angoli delle voci|angoli": 4,
+        "testo": 14,
         "fondo": "#FF2C2C2C",
         "bordo": "#FF3A3A3A"
       }
@@ -1173,8 +1357,50 @@
       "misure": {
         "angoli": 16,
         "margine": 6,
+        "testo": 14,
         "fondo": "#FF222225",
         "bordo": "#FF2C2C30"
+      }
+    },
+    {
+      "id": "elenco-tendina",
+      "variante": "Video Creator Studio | Come i menu dell'app",
+      "misure": {
+        "Altezza delle voci|alto": 32,
+        "Angoli delle voci|angoli": 3,
+        "testo": 14,
+        "fondo": "#FF18181A",
+        "bordo": "#FF45454C"
+      }
+    },
+    {
+      "id": "elenco-tendina",
+      "variante": "Tela | Accesa come nelle strisce",
+      "misure": {
+        "Altezza delle voci|alto": 33,
+        "Angoli delle voci|angoli": 8,
+        "testo": 13,
+        "fondo": "#FF18181A",
+        "bordo": "#FF45454C"
+      }
+    },
+    {
+      "id": "elenco-tendina",
+      "variante": "MirrorLink+Jarvis | Quello di Windows",
+      "misure": {
+        "Altezza delle voci|alto": 32,
+        "Angoli delle voci|angoli": 3,
+        "testo": 14,
+        "fondo": "#FF2C2C2C",
+        "bordo": "#FF1F1F1F"
+      }
+    },
+    {
+      "id": "finestra",
+      "variante": "Video Creator Studio | Grigia, con la testata più chiara",
+      "misure": {
+        "fondo": "#FF1B1B1E",
+        "bordo": "#FF5A5A62"
       }
     },
     {
@@ -1200,6 +1426,26 @@
       }
     },
     {
+      "id": "strumenti",
+      "variante": "Tela | Strisce in verticale",
+      "misure": {}
+    },
+    {
+      "id": "livelli",
+      "variante": "Tela | Miniatura, nome e cosa contiene",
+      "misure": {
+        "Altezza|alto": 54,
+        "Angoli|angoli": 12,
+        "Nome|testo": 14,
+        "Spiegazione|testo": 12
+      }
+    },
+    {
+      "id": "righello",
+      "variante": "Tela | Scuro, zero e linea arancioni",
+      "misure": {}
+    },
+    {
       "id": "colori",
       "variante": "Video Creator Studio+Morph+MyStream+MirrorLink+Jarvis | Forma",
       "misure": {}
@@ -1217,17 +1463,29 @@
     {
       "id": "angoli",
       "variante": "Video Creator Studio | Nuovo",
-      "misure": {}
+      "misure": {
+        "Angoli 9|angoli": 9,
+        "Angoli 12|angoli": 12,
+        "Angoli 16|angoli": 16
+      }
     },
     {
       "id": "angoli",
       "variante": "Morph+MyStream+MirrorLink+Jarvis | Prima",
-      "misure": {}
+      "misure": {
+        "Angoli 10|angoli": 10,
+        "Angoli 12|angoli": 12,
+        "Angoli 16|angoli": 16
+      }
     },
     {
       "id": "angoli",
       "variante": "Offerte Telegram+Retro | Pagine web",
-      "misure": {}
+      "misure": {
+        "Angoli 6|angoli": 6,
+        "Angoli 10|angoli": 10,
+        "Angoli 16|angoli": 16
+      }
     }
   ]
 }

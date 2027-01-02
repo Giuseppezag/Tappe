@@ -9,18 +9,19 @@ namespace TappeApp;
 /// </summary>
 static class Stile
 {
-    static string Casa => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "IPForma", "FORMA");
+    const string App_ = "Tappe"; static string Casa => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "IPForma", "FORMA");
     static string FScelte => Environment.GetEnvironmentVariable("TAPPE_SCELTE") ?? Path.Combine(Casa, "scelte.json");
     static string FVarianti => Path.Combine(Casa, "varianti.json");
     public static event Action? Cambiato;
 
-    /// <summary>Di che variante è fatta Tappe. La stessa lista sta in Forma (Anteprima.cs, Adatta.Tappe).</summary>
+    /// <summary>Di che variante è fatta Tappe. La stessa lista sta in Forma (Seguaci.cs).</summary>
     static readonly Dictionary<string, string> Nate = new()
     {
         ["tasto-principale"] = "Arancione pieno nella cornice", ["tasto-azione"] = "Grigio nella cornice nera", ["tasto-icona"] = "Grigio nella cornice nera", ["tasto-elimina"] = "Grigio con scritta rossa, rosso solo alla conferma",
         ["tasto-significato"] = "Icona o colore secondo cosa fa", ["tasti-vicini"] = "Uniti in una striscia", ["schede"] = "Passi uniti, la barra si riempie di verde", ["voci-lato"] = "Pallino colorato e numero a destra", ["scelta"] = "Striscia, accesa arancione tenue",
         ["tendina"] = "Cornice nera come i tasti", ["campo-testo"] = "Bordo sottile, niente riga sotto", ["titolo"] = "Medio, compatto", ["etichetta"] = "Maiuscola a larghezza fissa", ["scheda"] = "Senza bordo", ["riga-impostazione"] = "Riquadro senza bordo",
         ["riga-elenco"] = "Miniatura, passi colorati, numeri", ["vuoto"] = "Titolo a puntini grande e azione larga", ["domanda"] = "Esci a sinistra, azione a destra",
+        ["menu"] = "Come le finestre dell'app", ["elenco-tendina"] = "Come i menu dell'app", ["suggerimento"] = "Grigio, piccolo", ["interruttore"] = "Nome a sinistra, interruttore in fondo a destra", ["scorrimento"] = "Quella di Windows", ["selezione"] = "Arancione", ["colori"] = "Forma",
     };
     /// <summary>Quelle disegnate con uno stile già pronto in App.xaml. Le altre si rifanno dalle misure.</summary>
     static readonly Dictionary<string, string> Stili = new() { ["tasto-principale | Arancione piatto"] = "OldStudioAccentButtonStyle", ["tasto-azione | Solo bordo"] = "OldStudioButtonStyle", ["tasto-icona | Senza fondo"] = "OldQuietButtonStyle" };
@@ -30,7 +31,31 @@ static class Stile
     sealed record Scelta(string? Altra, Misure Sua, Misure Nata, Dictionary<string, double> Diff, string? Colore, string? Spento, string? Scritta, string? Inchiostro, string? Conferma, string? ConfermaScritta, Dictionary<string, string> Pezzi);
     static Dictionary<string, Scelta> _ora = []; static (DateTime, DateTime) _visti; static DispatcherTimer? _timer;
 
-    public static void Avvia() { Leggi(); _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; _timer.Tick += (_, _) => { if (Quando() != _visti && Leggi()) Cambiato?.Invoke(); }; _timer.Start(); }
+    public static void Avvia() { Presentati(); Leggi(); Risorse_(); _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; _timer.Tick += (_, _) => { if (Quando() != _visti && Leggi()) { Risorse_(); Cambiato?.Invoke(); } }; _timer.Start(); }
+    /// <summary>I pezzi che disegna Windows e la tavolozza: passano da Risorse.cs, la stessa copia di SeguiForma.</summary>
+    static readonly string[] DiWindows = ["colori", "menu", "elenco-tendina", "suggerimento", "interruttore", "scorrimento", "selezione"];
+    static void Risorse_()
+    {
+        try
+        {
+            SeguiForma.Risorse.Metti([.. DiWindows.Where(_ora.ContainsKey).Select(id =>
+            {
+                var s = _ora[id]; string E(string c) { var x = Hex(c); return $"#FF{x.R:X2}{x.G:X2}{x.B:X2}"; } var t = s.Pezzi.ToDictionary(p => p.Key, p => E(p.Value)); foreach (var (k, c) in new[] { ("|fondo", s.Colore), ("|scritta", s.Inchiostro), ("|spento", s.Spento), ("|scritta spenta", s.Scritta) }) if (c is not null) t[k] = E(c);
+                return new SeguiForma.Voluto(id, s.Altra ?? Nate[id], s.Altra is null, s.Diff, t);
+            })], m => App.Log("Risorse: " + m));
+        }
+        catch (Exception e) { App.Log("Risorse: " + e.Message); }
+    }
+    /// <summary>L'app si presenta a Forma: in IPForma\\FORMA\\App scrive di che varianti è fatta e la sua icona. Così Forma la mette nell'elenco da sola.</summary>
+    static void Presentati()
+    {
+        try
+        {
+            if (!Directory.Exists(Casa) || Environment.GetEnvironmentVariable(App_.ToUpperInvariant() + "_SCELTE") is not null) return; var dove = Path.Combine(Casa, "App"); Directory.CreateDirectory(dove); var f = Path.Combine(dove, App_ + ".json"); var ora = JsonSerializer.Serialize(new { nome = App_, varianti = Nate }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            if (!File.Exists(f) || File.ReadAllText(f) != ora) File.WriteAllText(f, ora); var icona = Path.Combine(AppContext.BaseDirectory, "Assets", App_.ToLowerInvariant() + ".png"); if (File.Exists(icona) && !File.Exists(Path.Combine(dove, App_ + ".png"))) File.Copy(icona, Path.Combine(dove, App_ + ".png"));
+        }
+        catch (Exception e) { App.Log("Presentarsi a Forma: " + e.Message); }
+    }
     static (DateTime, DateTime) Quando() => (File.GetLastWriteTimeUtc(FScelte), File.GetLastWriteTimeUtc(FVarianti)); // un file che non c'è ha una data fissa
     static string Solo(string id) => id[(id.IndexOf(" | ") + 3)..];
 
@@ -49,7 +74,7 @@ static class Stile
             using var d = JsonDocument.Parse(File.ReadAllText(FScelte)); var r = d.RootElement; var tiene = r.TryGetProperty("tengono_il_loro", out var l) ? l.EnumerateArray().Select(x => x.GetString()).ToHashSet() : []; var nuove = new Dictionary<string, Scelta>();
             foreach (var s in r.GetProperty("scelte").EnumerateArray())
             {
-                var id = s.GetProperty("id").GetString()!; if (!Nate.TryGetValue(id, out var nata)) continue; var qui = $"{id} | Tappe | {nata}"; // interruttore spento: il suo design, se è stato modificato in Forma, se no com'è nata
+                var id = s.GetProperty("id").GetString()!; if (!Nate.TryGetValue(id, out var nata)) continue; var qui = $"{id} | {App_} | {nata}"; // interruttore spento: il suo design, se è stato modificato in Forma, se no com'è nata
                 if ((tiene.Contains(qui) ? r.TryGetProperty("design_per_app", out var per) && per.TryGetProperty(qui, out var suo) ? suo.GetString() : null : s.GetProperty("scelta").GetString()) is not { } scelta) continue;
                 var diff = new Dictionary<string, double>(); var pezzi = new Dictionary<string, string>(); string? colore = null, spento = null, scritta = null, inchiostro = null, conferma = null, confermaScritta = null; var baseId = scelta;
                 if (scelta.StartsWith("Tua | "))
@@ -182,6 +207,6 @@ static class Stile
         if (!_ora.TryGetValue(id, out var s)) return c; double alto = Diff(id, "alto"), testo = Diff(id, "testo"), lati = Diff(id, "lati"); if (testo != 0) c.FontSize = Math.Max(6, c.FontSize + testo);
         if (alto != 0) { c.MinHeight = 0; c.Height = Math.Max(16, s.Nata.N.GetValueOrDefault("alto", 32) + alto); if (c is TextBox) c.Padding = new(c.Padding.Left, Math.Max(0, c.Padding.Top + (alto - testo * 1.3) / 2), c.Padding.Right, c.Padding.Bottom); } if (lati != 0) c.Padding = new(Math.Max(0, c.Padding.Left + lati), c.Padding.Top, Math.Max(0, c.Padding.Right + lati), c.Padding.Bottom);
         if (Diff(id, "angoli") is var r && r != 0) c.CornerRadius = new(Math.Max(0, s.Nata.N.GetValueOrDefault("angoli", 4) + r)); string p = c is TextBox ? "TextControl" : "ComboBox";
-        if (Tinta(id, "fondo") is { } f) { c.Background = f; foreach (var q in new[] { "", "PointerOver", "Focused" }) c.Resources[p + "Background" + q] = f; if (s.Colore is not null && Tinta(id, "scritta") is { } su) { c.Foreground = su; foreach (var q in new[] { "", "PointerOver", "Focused" }) c.Resources[p + "Foreground" + q] = su; } } return c;
+        if (Tinta(id, "fondo") is { } f) { c.Background = f; foreach (var q in new[] { "", "PointerOver", "Focused" }) c.Resources[p + "Background" + q] = f; if (s.Colore is not null && Tinta(id, "scritta") is { } su) { c.Foreground = su; foreach (var q in new[] { "", "PointerOver", "Focused" }) c.Resources[p + "Foreground" + q] = su; } } if (s.Inchiostro is { } penna) { var su = new SolidColorBrush(Hex(penna)); c.Foreground = su; foreach (var q in new[] { "", "PointerOver", "Focused" }) c.Resources[p + "Foreground" + q] = su; } return c;
     }
 }
