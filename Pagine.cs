@@ -34,11 +34,13 @@ public sealed partial class MainWindow
             Mattoni.Numero("GIORNI CHE RESTANO", Math.Max(0, restano).ToString(), false, Mu(restano < 0 ? "la data è passata" : step.Any(s => s.Al > o.Fine) ? "uno step finisce dopo la data" : tutti.Length == 0 ? "ancora nessuno step" : "gli step ci stanno tutti")));
         foreach (var x in numeri.Children.OfType<FrameworkElement>()) x.VerticalAlignment = VerticalAlignment.Top;
 
-        void Scala(bool m) { if (m == mesi) return; Dati.Imposta(Dati.Scelte with { Mesi = m }, false); Inizio(); Ridisegna(); } void Scorri(int n) { _da = mesi ? _da.AddMonths(n) : _da.AddDays(14 * n); Ridisegna(); }
+        void Scala(bool m) { if (m == mesi) return; Dati.Imposta(Dati.Scelte with { Mesi = m }, false); Inizio(); Ridisegna(); } void Scorri(int n) { _da = mesi ? _da.AddMonths(n) : _da.AddDays(7 * n); Ridisegna(); }
         var comandi = Sides(St("STEP NEL TEMPO", "SectionLabelStyle"), Row(16, Mattoni.Interruttore("Sposta anche gli step dopo", Dati.Scelte.Dopo, v => Dati.Imposta(Dati.Scelte with { Dopo = v }, false)),
             Stile.Striscia(Strip.Of([Strip.Item("Settimane", "", -1, !mesi, () => Scala(false)), Strip.Item("Mesi", "", -1, mesi, () => Scala(true))]), "scelta"), Mattoni.Uniti([Mattoni.Voce("", "\uE76B", "Prima", () => Scorri(-1)), Mattoni.Voce("Oggi", "", "Torna a oggi", () => { Inizio(); Ridisegna(); }), Mattoni.Voce("", "\uE76C", "Dopo", () => Scorri(1))])));
-        _linea = new Linea(step, _da, mesi, FinestraStep, id => _fuoco = id);
-        var fondo = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 14, 0, 0), Child = Mu(step.Length == 0 ? "Aggiungi il primo step e scegli i suoi giorni." : "Trascina un blocco per spostarlo, i suoi bordi per allungarlo. Col calendario lo rimandi, con la matita cambi tutto il resto.") };
+        // le settimane che servono per arrivare all'ultimo step, più una: da quattro a otto. Meno sono, più i blocchi sono grandi.
+        int giorni = mesi ? 182 : Math.Clamp((step.Where(s => !s.Fatto).Select(s => s.Al.DayNumber).DefaultIfEmpty(0).Max() - Dati.Lunedi(Dati.Oggi).DayNumber) / 7 + 2, 4, 8) * 7;
+        _linea = new Linea(step, _da, giorni, o.Fine, mesi, FinestraStep, id => _fuoco = id);
+        var fondo = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 14, 0, 0), Child = Mu(step.Length == 0 ? "Aggiungi il primo step e scegli i suoi giorni." : "Trascina un blocco per spostarlo, i suoi bordi per allungarlo. Tutto il resto si cambia con la matita.") };
         var scheda = Stile.Riquadro(Box(Col(0, comandi.At(c => c.Margin = new(0, 0, 0, 16)), _linea, fondo), Forma.Surface, 16, T(20)), "scheda");
         var corpo = Col(24, testa, numeri, scheda); var altri = Dati.InOrdine(Dati.Ora.Step.Where(s => s.Obiettivo == o.Id && !s.Datato)).ToArray();
         if (altri.Length > 0) corpo.Children.Add(Elenco("SENZA DATA E CHE SI RIPETONO", altri.Length.ToString(), altri, "")); corpo.Padding = new(32, 28, 32, 48); return Mattoni.Colonne([264, -1], 0, Lato(o), Scorre(corpo));

@@ -54,3 +54,6 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 
 ## Dalla 1.1.10
 - Il nome di uno step non si clicca piu', da nessuna parte. La matita di uno step cambia tutto (testo, obiettivo, date, ripetizioni, avviso): vale piu' di quanto scritto per la 1.1.5. Il calendario c'e' solo dove c'e' gia' una data, per rimandare. Anche le righe della linea del tempo hanno calendario, matita e cestino.
+
+## Dalla 1.1.11
+- Linea del tempo rifatta: matita e cestino in fondo a destra, niente calendario nelle righe; parte da questa settimana e mostra da quattro a otto settimane (quelle che servono); numero di ogni giorno, fine settimana piu' chiari, bandierina sulla data dell'obiettivo. Il numero dei giorni nel blocco si vede sempre.

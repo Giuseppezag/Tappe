@@ -94,10 +94,12 @@ sealed class Blocco : ContentControl
         Content = _box = new Border { CornerRadius = new(9), BorderThickness = T(1), Child = new Grid { Children = { _testo, _a, _b } } };
     }
     static Rectangle Riga(HorizontalAlignment h) => new() { Width = 1, Height = 12, Opacity = .55, HorizontalAlignment = h, VerticalAlignment = VerticalAlignment.Center, Margin = T(3, 0), IsHitTestVisible = false };
-    public void Mostra(Fase f, string testo, double largo)
+    /// <summary>Quanti giorni dura si legge sempre, anche se è uno solo (Giuseppe, 2/1/2027): se non c'è posto il blocco si allarga quel che serve.</summary>
+    public void Mostra(Fase f, int giorni, double largo)
     {
-        var (fondo, bordo, scritta) = Mattoni.Blocco(f); Width = Math.Max(4, largo); _box.Background = fondo; _box.BorderBrush = bordo; _testo.Foreground = _a.Fill = _b.Fill = scritta; _testo.Text = largo >= 48 ? testo : "";
-        _a.Visibility = _b.Visibility = largo >= 14 ? Visibility.Visible : Visibility.Collapsed; _box.CornerRadius = new(Math.Min(9, largo / 2));
+        string numero = giorni.ToString(); double cifre = numero.Length * 7; largo = Math.Max(cifre + 7, largo);
+        var (fondo, bordo, scritta) = Mattoni.Blocco(f); Width = largo; _box.Background = fondo; _box.BorderBrush = bordo; _testo.Foreground = _a.Fill = _b.Fill = scritta; _testo.Text = largo >= 48 ? numero + " g" : numero;
+        _a.Visibility = _b.Visibility = largo >= cifre + 18 ? Visibility.Visible : Visibility.Collapsed; _box.CornerRadius = new(Math.Min(9, largo / 2));
     }
     Presa Dove(double x) { double z = Math.Min(8, ActualWidth / 4); return x < z ? Presa.Inizio : x > ActualWidth - z ? Presa.Fine : Presa.Sposta; }
     void Mano(Presa p) => ProtectedCursor = InputSystemCursor.Create(p == Presa.Sposta ? InputSystemCursorShape.SizeAll : InputSystemCursorShape.SizeWestEast);
@@ -124,24 +126,25 @@ sealed class Blocco : ContentControl
     }
 }
 
-/// <summary>Gli step di un obiettivo: a sinistra cerchio, nome e giorni, a destra i blocchi nel tempo con la linea di oggi.</summary>
+/// <summary>Gli step di un obiettivo: a sinistra cerchio, nome e giorni, in mezzo i blocchi nel tempo con la linea di oggi, in fondo a destra matita e cestino, come nelle altre righe.</summary>
 sealed class Linea : Grid
 {
-    const double Nomi = 400, Alta = 48, Testa = 28;
+    const double Nomi = 260, Tasti = 100, Alta = 48, Testa = 50;
     sealed record Riga(int Id, Canvas Pista, Blocco Blocco, TextBlock Quando);
-    readonly List<Riga> _righe = []; readonly Canvas _fondo = new() { IsHitTestVisible = false }, _date = new(); readonly DateOnly _da; readonly bool _mesi; Step[]? _prova;
-    int Giorni => _mesi ? 182 : 56; double Largo => Math.Max(0, ActualWidth - Nomi); double Px => Largo / Giorni;
+    readonly List<Riga> _righe = []; readonly Canvas _fondo = new() { IsHitTestVisible = false }, _date = new(); readonly DateOnly _da, _fine; readonly bool _mesi; readonly int _giorni; Step[]? _prova;
+    int Giorni => _giorni; double Largo => Math.Max(0, ActualWidth - Nomi - Tasti); double Px => Largo / Giorni;
 
-    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> apri, Action<int> fuoco)
+    public Linea(Step[] step, DateOnly da, int giorni, DateOnly fine, bool mesi, Action<Step> apri, Action<int> fuoco)
     {
-        _da = da; _mesi = mesi; ColumnDefinitions.Add(new() { Width = new(Nomi) }); ColumnDefinitions.Add(new()); RowDefinitions.Add(new() { Height = new(Testa) });
+        _da = da; _giorni = giorni; _fine = fine; _mesi = mesi; ColumnDefinitions.Add(new() { Width = new(Nomi) }); ColumnDefinitions.Add(new()); ColumnDefinitions.Add(new() { Width = new(Tasti) }); RowDefinitions.Add(new() { Height = new(Testa) });
         SetColumn(_date, 1); Children.Add(_date); SetColumn(_fondo, 1); SetRow(_fondo, 1); if (step.Length > 0) SetRowSpan(_fondo, step.Length); Children.Add(_fondo);
         for (int i = 0; i < step.Length; i++)
         {
-            var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = 60 }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
+            var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = 60 }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 3); Children.Add(linea);
             var quando = Mono(Dati.Dal_Al(s), 12); quando.HorizontalAlignment = HorizontalAlignment.Left;
-            var chi = Col(2, Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text), quando); chi.VerticalAlignment = VerticalAlignment.Center; // gli stessi tasti delle altre righe
-            var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), chi, Mattoni.Uniti([Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => apri(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))])); nome.Padding = new(0, 8, 16, 8); SetRow(nome, i + 1); Children.Add(nome);
+            var chi = Col(2, Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text), quando); chi.VerticalAlignment = VerticalAlignment.Center;
+            var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => apri(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))]); tasti.HorizontalAlignment = HorizontalAlignment.Right; tasti.VerticalAlignment = VerticalAlignment.Center; SetColumn(tasti, 1); SetColumnSpan(tasti, 2); SetRow(tasti, i + 1); Canvas.SetZIndex(tasti, 1); Children.Add(tasti); // a cavallo di due colonne: «Elimina» è più largo del cestino
+            var nome = Mattoni.Colonne([34, -1], 6, Mattoni.Spunta(s), chi); nome.Padding = new(0, 8, 16, 8); SetRow(nome, i + 1); Children.Add(nome);
             var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
             b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
             b.Lascia = (p, n) => { _prova = null; fuoco(id); Dati.Cambia(Dati.Ora with { Step = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo) }); };
@@ -156,16 +159,21 @@ sealed class Linea : Grid
         double w = Largo, px = Px, h = _righe.Count == 0 ? 0 : Math.Max(0, ActualHeight - Testa); // una riga col nome a capo è più alta
         if (w <= 0) return; _fondo.Children.Clear(); _date.Children.Clear(); _date.Clip = new RectangleGeometry { Rect = new(0, 0, w, Testa) };
         void Filo(double x, double largo, Brush c) { var r = new Rectangle { Width = largo, Height = h, Fill = c }; Canvas.SetLeft(r, x); _fondo.Children.Add(r); }
+        void Scritta(TextBlock t, double x, double alto) { Canvas.SetLeft(t, x); Canvas.SetTop(t, alto); _date.Children.Add(t); }
+        bool numeri = !_mesi && px >= 17; // c'è spazio per il numero di ogni giorno
         for (int i = 0; i < Giorni; i++)
         {
-            var d = _da.AddDays(i); if (_mesi ? d.Day != 1 : d.DayOfWeek != DayOfWeek.Monday) continue; Filo(i * px, 1, Forma.Line);
-            var t = Mono(_mesi ? Dati.Mesi[d.Month - 1] : Dati.Breve(d), 12); Canvas.SetLeft(t, i * px + 6); Canvas.SetTop(t, 4); _date.Children.Add(t);
+            var d = _da.AddDays(i); if (!_mesi && d.DayOfWeek is (DayOfWeek.Saturday or DayOfWeek.Sunday)) { var r = new Rectangle { Width = px, Height = h, Fill = Forma.Line, Opacity = .35 }; Canvas.SetLeft(r, i * px); _fondo.Children.Add(r); } // i fine settimana
+            if (numeri) { var g = Mono(d.Day.ToString(), 11, d == Dati.Oggi ? Forma.Orange : d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? B("StudioGrayBrush") : Forma.Muted); g.Width = px; g.TextAlignment = TextAlignment.Center; Scritta(g, i * px, 28); if (d.Day == 1 || i == 0 && d.AddDays(3).Month == d.Month) Scritta(Mono(Dati.Mesi[d.Month - 1], 12), i * px + 6, 6); } // sopra i numeri basta il mese
+            if (_mesi ? d.Day != 1 : d.DayOfWeek != DayOfWeek.Monday) continue; Filo(i * px, 1, Forma.Line);
+            if (!numeri) Scritta(Mono(_mesi ? Dati.Mesi[d.Month - 1] : Dati.Breve(d), 12), i * px + 6, 24);
         }
+        double meta = (_fine.DayNumber - _da.DayNumber + 1) * px; if (meta > 0 && meta <= w) { Filo(meta - 2, 2, Forma.LineStrong); var b = Ic("\uE7C1", 12, Forma.Orange); Canvas.SetLeft(b, meta - 14); Canvas.SetTop(b, 6); _date.Children.Add(b); } // il traguardo
         double oggi = (Dati.Oggi.DayNumber - _da.DayNumber + .5) * px; if (oggi >= 0 && oggi <= w) Filo(oggi - 1, 2, Forma.Orange);
         foreach (var r in _righe)
         {
             var s = (_prova ?? Dati.Ora.Step).FirstOrDefault(x => x.Id == r.Id); if (s is null) continue; int n = s.Al.DayNumber - s.Dal.DayNumber + 1; r.Pista.Clip = new RectangleGeometry { Rect = new(0, 0, w, Alta) };
-            Canvas.SetLeft(r.Blocco, (s.Dal.DayNumber - _da.DayNumber) * px); r.Blocco.Mostra(Dati.Fase(s), n + " g", n * px); r.Quando.Text = Dati.Dal_Al(s); r.Quando.Foreground = Dati.Fase(s) == Fase.Ritardo ? B("StudioDangerInkBrush") : Forma.Muted;
+            Canvas.SetLeft(r.Blocco, (s.Dal.DayNumber - _da.DayNumber) * px); r.Blocco.Mostra(Dati.Fase(s), n, n * px); r.Quando.Text = Dati.Dal_Al(s); r.Quando.Foreground = Dati.Fase(s) == Fase.Ritardo ? B("StudioDangerInkBrush") : Forma.Muted;
         }
     }
 }

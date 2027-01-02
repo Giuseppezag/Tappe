@@ -34,7 +34,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>La linea del tempo parte due settimane fa, o dal primo del mese.</summary>
-    void Inizio() => _da = Dati.Scelte.Mesi ? new(Dati.Oggi.Year, Dati.Oggi.Month, 1) : Dati.Lunedi(Dati.Oggi).AddDays(-14);
+    void Inizio() => _da = Dati.Scelte.Mesi ? new(Dati.Oggi.Year, Dati.Oggi.Month, 1) : Dati.Lunedi(Dati.Oggi); // si parte da questa settimana, non dal passato
 
     void Tasti()
     {
