@@ -5,20 +5,22 @@ public sealed partial class MainWindow
 {
     Linea? _linea;
     void Apri(int id) => Dati.Imposta(Dati.Scelte with { Aperto = id });
-    static Fase StatoDi(Obiettivo o) { var f = Dati.Suoi(o.Id).Select(Dati.Fase).ToArray(); return f.Contains(Fase.Ritardo) ? Fase.Ritardo : f.Contains(Fase.Corso) ? Fase.Corso : f.Length > 0 && f.All(x => x == Fase.Fatto) ? Fase.Fatto : Fase.Fare; }
+    static Fase StatoDi(Obiettivo o) { var f = Dati.Suoi(o.Id).Select(Dati.Fase).ToArray(); return f.Contains(Fase.Ritardo) ? Fase.Ritardo : f.Contains(Fase.Corso) ? Fase.Corso : f.Length > 0 && f.All(x => x == Fase.Fatto) ? Fase.Fatto : f.Contains(Fase.Fatto) ? Fase.Corso : Fase.Fare; } // basta uno step fatto e l'obiettivo è cominciato
 
     // ───────── Obiettivi ─────────
 
-    /// <summary>Voci di lato: pallino con lo stato e numero degli step che mancano (scelta di Giuseppe, 31/12/2026).</summary>
+    /// <summary>Voci di lato: pallino con lo stato, step fatti su tutti e, appena è cominciato, i trattini (Giuseppe, 2/1/2027).</summary>
     FrameworkElement Lato(Obiettivo aperto)
     {
         var s = Col(2, Sides(St("I TUOI OBIETTIVI", "SectionLabelStyle"), Mono(Dati.Ora.Obiettivi.Length.ToString(), 12)).At(t => t.Margin = new(12, 8, 10, 6))); s.Padding = T(12);
-        // prima quelli che vanno avanti, poi quelli fermi, dal più vicino (Giuseppe, 1/1/2027)
+        // prima quelli che vanno avanti, poi quelli fermi, in un elenco solo (Giuseppe, 2/1/2027)
         var fermi = Dati.Fermi; var vanno = Dati.Ora.Obiettivi.Where(o => !fermi.Any(f => f.Id == o.Id)).ToArray();
         foreach (var o in vanno.Concat(fermi))
         {
-            if (fermi.Length > 0 && o.Id == fermi[0].Id) s.Children.Add(Sides(St("SENZA UN PROSSIMO STEP", "SectionLabelStyle"), Mono(fermi.Length.ToString(), 12)).At(t => t.Margin = new(12, vanno.Length > 0 ? 18 : 4, 10, 6)));
-            bool on = o.Id == aperto.Id; var b = Web(Sides(Mattoni.Colonne([7, -1], 10, Dot(7, Mattoni.Tinta(StatoDi(o), Forma.LineStrong)), new TextBlock { Text = o.Nome, TextWrapping = TextWrapping.Wrap }), Tx(Dati.Suoi(o.Id).Count(x => !x.Fatto) is > 0 and var n ? n.ToString() : "", 12, Forma.Muted)), on ? Forma.Raised : Forma.Transparent, on ? Forma.Text : Forma.Muted, null, Stile.Mis("voci-lato", "angoli", 6), Stile.Mis("voci-lato", "alto", 32), Stile.Mis("voci-lato", "lati", 10), Stile.Mis("voci-lato", "testo", 13.5), 400); Stile.Voce(b, "voci-lato", on);
+            var suoi = Dati.Suoi(o.Id); int fatti = suoi.Count(Dati.Chiuso); var nome = new TextBlock { Text = o.Nome, TextWrapping = TextWrapping.Wrap };
+            FrameworkElement riga = Mattoni.Colonne([7, -1, 0], 10, Dot(7, Mattoni.Tinta(StatoDi(o), Forma.LineStrong)), nome, Mono(suoi.Any() ? $"{fatti}/{suoi.Count()}" : "", 12)); // a che punto è: fatti su tutti, e i trattini appena è cominciato (Giuseppe, 2/1/2027)
+            FrameworkElement dentro = fatti == 0 ? riga : Col(7, riga, Mattoni.TrattiniLarghi(suoi).At(t => t.Margin = new(17, 0, 0, 2)));
+            bool on = o.Id == aperto.Id; var b = Web(dentro, on ? Forma.Raised : Forma.Transparent, on ? Forma.Text : Forma.Muted, null, Stile.Mis("voci-lato", "angoli", 6), Stile.Mis("voci-lato", "alto", 32), Stile.Mis("voci-lato", "lati", 10), Stile.Mis("voci-lato", "testo", 13.5), 400); Stile.Voce(b, "voci-lato", on);
             b.MinHeight = b.Height; b.Height = double.NaN; b.Padding = T(b.Padding.Left, 6); b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; AutomationProperties.SetName(b, o.Nome); b.Click += (_, _) => { _scroll = null; Apri(o.Id); }; s.Children.Add(b);
         }
         s.Children.Add(Mattoni.Tasto("Nuovo obiettivo", "StudioButtonStyle", () => NuovoObiettivo()).At(b => { b.HorizontalAlignment = HorizontalAlignment.Stretch; b.Margin = new(0, 14, 0, 0); }));

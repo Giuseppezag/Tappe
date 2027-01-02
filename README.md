@@ -65,3 +65,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.1.13
 - Il cestino non cambia scritta: apre una finestrella di conferma accanto al tasto (`Mattoni.Cestino`). Vale ovunque.
 - Sulle righe da riordinare il puntatore resta quello normale.
+
+## Dalla 1.1.14
+- Voci di lato: fatti su tutti («5/13») e trattini sotto il nome appena l'obiettivo e' cominciato (`Mattoni.TrattiniLarghi`). Basta uno step fatto e l'obiettivo e' in corso, anche nel Calendario (`StatoDi`).
+- Niente piu' divisione «Senza un prossimo step»: un elenco solo, con quelli fermi in fondo.

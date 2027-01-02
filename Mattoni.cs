@@ -28,6 +28,12 @@ static class Mattoni
         var l = step.ToArray(); double w = l.Length == 0 ? 0 : Math.Clamp((spazio - 4 * (l.Length - 1)) / l.Length, 2, 24), gap = l.Length * 6 > spazio ? 1 : 4;
         return Row(gap, [.. l.Select(Dati.Fase).OrderBy(f => f switch { Fase.Fatto => 0, Fase.Corso => 1, Fase.Ritardo => 2, _ => 3 }).Select(f => (UIElement)new Rectangle { Width = w, Height = 4, RadiusX = 2, RadiusY = 2, Fill = Tinta(f, Forma.Line) })]);
     }
+    /// <summary>Gli stessi trattini larghi quanto lo spazio che trovano: nelle voci di lato.</summary>
+    public static Grid TrattiniLarghi(IEnumerable<Step> step)
+    {
+        var fasi = step.Select(Dati.Fase).OrderBy(f => f switch { Fase.Fatto => 0, Fase.Corso => 1, Fase.Ritardo => 2, _ => 3 }).ToArray(); var g = new Grid { ColumnSpacing = fasi.Length > 20 ? 1 : 4, Height = 4 };
+        for (int i = 0; i < fasi.Length; i++) { g.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); var r = new Rectangle { RadiusX = 2, RadiusY = 2, Fill = Tinta(fasi[i], Forma.LineStrong) }; Grid.SetColumn(r, i); g.Children.Add(r); } return g;
+    }
     /// <summary>Tasti vicini uniti in una striscia. La voce senza testo è larga 40, come i tasti della finestra.</summary>
     public static Button Voce(string testo, string segno, string nome, Action go, bool attiva = true)
     {
