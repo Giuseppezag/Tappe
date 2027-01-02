@@ -57,3 +57,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 
 ## Dalla 1.1.11
 - Linea del tempo rifatta: matita e cestino in fondo a destra, niente calendario nelle righe; parte da questa settimana e mostra da quattro a otto settimane (quelle che servono); numero di ogni giorno, fine settimana piu' chiari, bandierina sulla data dell'obiettivo. Il numero dei giorni nel blocco si vede sempre.
+
+## Dalla 1.1.12
+- I trattini degli step si riempiono da sinistra, qualunque step si chiuda.
+- Gli step senza data e che si ripetono si riordinano trascinandoli (`RigaMobile`). L'ordine e' quello dell'elenco `Step` nei dati.

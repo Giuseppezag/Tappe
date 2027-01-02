@@ -52,7 +52,7 @@ public sealed partial class MainWindow
             b.Click += (_, _) => { _scroll = null; Dati.Imposta(Dati.Scelte with { Aperto = fermi[0].Id }, false); Vai(Vista.Obiettivi); }; sinistra.Children.Add(b);
         }
 
-        var ripetute = Dati.Ora.Step.Where(s => s.Giorni != 0).OrderBy(s => Dati.Tocca(s, oggi) ? 0 : 1).ThenBy(s => s.Id).ToArray(); var ora = ripetute.Where(s => Dati.Tocca(s, oggi)).ToArray(); var pro = Dati.Ora.Step.Where(s => s.Senza && (!s.Fatto || s.FattoIl == oggi)).OrderBy(s => s.Id).ToArray();
+        var ripetute = Dati.Ora.Step.Where(s => s.Giorni != 0).OrderBy(s => Dati.Tocca(s, oggi) ? 0 : 1).ToArray(); var ora = ripetute.Where(s => Dati.Tocca(s, oggi)).ToArray(); var pro = Dati.Ora.Step.Where(s => s.Senza && (!s.Fatto || s.FattoIl == oggi)).ToArray();
         var destra = Col(16, Elenco("OGNI GIORNO", ora.Length == 0 ? "" : $"{ora.Count(Dati.Chiuso)} su {ora.Length}", ripetute, "Scrivi «allenamento ogni giorno»: lo ritrovi qui ogni mattina."), Elenco("PROMEMORIA", pro.Length == 0 ? "" : pro.Count(s => !s.Fatto).ToString(), pro, "Scrivi una cosa senza giorno: resta qui finché non la segni fatta."));
         foreach (var x in new[] { sinistra, destra }) x.VerticalAlignment = VerticalAlignment.Top;
         var corpo = Col(24, testa, Riga(), filtro, Mattoni.Colonne([-1, 440], 32, sinistra, destra)); corpo.Margin = new(32, 28, 32, 48); return Scorre(corpo);
@@ -110,7 +110,7 @@ public sealed partial class MainWindow
             if (s.Giorni != 0 && !oggi) testo.Children.Add(Mono(Dati.Quali(s.Giorni), 12).At(t => t.Margin = new(0, 0, 0, 4)));
             else if (s.Giorni != 0) { var p = Row(4); p.Margin = new(0, 0, 0, 6); for (int i = 6; i >= 0; i--) { var d = Dati.Oggi.AddDays(-i); p.Children.Add(Dot(6, Dati.FattaIl(s, d) ? Forma.Green : Dati.Tocca(s, d) ? Forma.LineStrong : Forma.Line)); } ToolTipService.SetToolTip(p, "Gli ultimi sette giorni"); testo.Children.Add(p); }
             testo.VerticalAlignment = VerticalAlignment.Center; var tasti = Mattoni.Uniti([Mattoni.Matita(s.Nome, () => FinestraStep(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))]);
-            var riga = Linea(Mattoni.Colonne([34, -1, 0], 4, oggi ? Mattoni.Spunta(s) : Dot(7, Forma.LineStrong).At(d => { d.HorizontalAlignment = HorizontalAlignment.Left; d.Margin = new(5, 0, 0, 0); }), testo, tasti)); riga.Padding = T(0, 8); l.Children.Add(riga);
+            bool mobile = cose.Length > 1; var riga = new RigaMobile(s.Id, l, () => _scroll, Dati.Ordina) { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), MinHeight = 45 }; riga.Children.Add(Mattoni.Colonne([34, -1, 0, 0], 4, oggi ? Mattoni.Spunta(s) : Dot(7, Forma.LineStrong).At(d => { d.HorizontalAlignment = HorizontalAlignment.Left; d.Margin = new(5, 0, 0, 0); }), testo, mobile ? RigaMobile.Presa().At(p => p.Margin = new(0, 0, 8, 0)) : new Grid(), tasti)); riga.Padding = T(0, 8); l.Children.Add(riga);
         }
         return Stile.Riquadro(Box(l, Forma.Surface, 16, T(20, 16)), "scheda");
     }

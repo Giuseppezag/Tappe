@@ -118,6 +118,12 @@ static class Dati
     public static void Rimanda(Step s, int giorni = 1) => RimandaAl(s, GiornoDa(s).AddDays(giorni));
     /// <summary>Il giorno da cui si rimanda: l'inizio per chi deve iniziare, se no la fine.</summary>
     public static DateOnly GiornoDa(Step s) => s.Dal > Oggi ? s.Dal : s.Al > Oggi ? s.Al : Oggi;
+    /// <summary>L'ordine scelto a mano di un elenco: quegli step si scambiano i posti fra loro, gli altri non si muovono.</summary>
+    public static void Ordina(int[] id)
+    {
+        var tutti = Ora.Step.ToArray(); var posti = Enumerable.Range(0, tutti.Length).Where(i => id.Contains(tutti[i].Id)).ToArray(); var nuovi = id.Select(x => tutti.FirstOrDefault(s => s.Id == x)).OfType<Step>().ToArray(); if (nuovi.Length != posti.Length) return;
+        for (int i = 0; i < posti.Length; i++) tutti[posti[i]] = nuovi[i]; Cambia(Ora with { Step = tutti });
+    }
     public static void RimandaAl(Step s, DateOnly d) => Metti(s.Dal > Oggi ? s with { Dal = d, Al = d.AddDays(s.Al.DayNumber - s.Dal.DayNumber) } : s with { Al = d });
 
     /// <summary>Trascinare un blocco o un suo bordo di tanti giorni. Con «dopo» slittano anche gli step successivi dello stesso obiettivo.</summary>
@@ -160,7 +166,7 @@ static class Dati
     /// <summary>Gli step con le date di un obiettivo: quelli sulla linea del tempo.</summary>
     public static Step[] Di(int obiettivo) => [.. InOrdine(Ora.Step.Where(s => s.Obiettivo == obiettivo && s.Datato))];
     /// <summary>Tutti gli step che portano all'obiettivo, anche senza data. Quelli che si ripetono non finiscono mai: non si contano.</summary>
-    public static Step[] Suoi(int obiettivo) => [.. Di(obiettivo), .. InOrdine(Ora.Step.Where(s => s.Obiettivo == obiettivo && s.Senza))];
+    public static Step[] Suoi(int obiettivo) => [.. Di(obiettivo), .. Ora.Step.Where(s => s.Obiettivo == obiettivo && s.Senza)];
     public static Obiettivo? DelloStep(Step s) => Ora.Obiettivi.FirstOrDefault(o => o.Id == s.Obiettivo);
     /// <summary>Gli obiettivi fermi, dal più vicino: nessuno step aperto davanti. Quelli tutti fatti e con la data passata sono finiti.</summary>
     public static Obiettivo[] Fermi => [.. Ora.Obiettivi.Where(o => Ora.Step.Where(s => s.Obiettivo == o.Id).ToArray() is var l && !l.Any(s => s.Giorni != 0 || !s.Fatto) && (l.Length == 0 || o.Fine >= Oggi)).OrderBy(o => o.Fine)];

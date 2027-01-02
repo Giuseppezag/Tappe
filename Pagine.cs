@@ -42,7 +42,7 @@ public sealed partial class MainWindow
         _linea = new Linea(step, _da, giorni, o.Fine, mesi, FinestraStep, id => _fuoco = id);
         var fondo = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), Padding = new(0, 14, 0, 0), Child = Mu(step.Length == 0 ? "Aggiungi il primo step e scegli i suoi giorni." : "Trascina un blocco per spostarlo, i suoi bordi per allungarlo. Tutto il resto si cambia con la matita.") };
         var scheda = Stile.Riquadro(Box(Col(0, comandi.At(c => c.Margin = new(0, 0, 0, 16)), _linea, fondo), Forma.Surface, 16, T(20)), "scheda");
-        var corpo = Col(24, testa, numeri, scheda); var altri = Dati.InOrdine(Dati.Ora.Step.Where(s => s.Obiettivo == o.Id && !s.Datato)).ToArray();
+        var corpo = Col(24, testa, numeri, scheda); var altri = Dati.Ora.Step.Where(s => s.Obiettivo == o.Id && !s.Datato).ToArray(); // nell'ordine scelto trascinandoli
         if (altri.Length > 0) corpo.Children.Add(Elenco("SENZA DATA E CHE SI RIPETONO", altri.Length.ToString(), altri, "")); corpo.Padding = new(32, 28, 32, 48); return Mattoni.Colonne([264, -1], 0, Lato(o), Scorre(corpo));
     }
 

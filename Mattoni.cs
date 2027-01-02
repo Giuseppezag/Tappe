@@ -22,10 +22,11 @@ static class Mattoni
         bool fatto = Dati.Chiuso(s); AutomationProperties.SetName(b, (fatto ? "Riapri " : "Segna come fatto ") + s.Nome); b.Click += (_, _) => Dati.Metti(Dati.Segna(s, !fatto)); return b;
     }
     /// <summary>Un trattino per ogni step; se sono tanti si stringono per stare nello spazio.</summary>
+    // si riempie da sinistra, qualunque step si chiuda (Giuseppe, 2/1/2027): prima i fatti, poi chi è in corso, in ritardo e da fare
     public static StackPanel Trattini(IEnumerable<Step> step, double spazio)
     {
         var l = step.ToArray(); double w = l.Length == 0 ? 0 : Math.Clamp((spazio - 4 * (l.Length - 1)) / l.Length, 2, 24), gap = l.Length * 6 > spazio ? 1 : 4;
-        return Row(gap, [.. l.Select(s => (UIElement)new Rectangle { Width = w, Height = 4, RadiusX = 2, RadiusY = 2, Fill = Tinta(Dati.Fase(s), Forma.Line) })]);
+        return Row(gap, [.. l.Select(Dati.Fase).OrderBy(f => f switch { Fase.Fatto => 0, Fase.Corso => 1, Fase.Ritardo => 2, _ => 3 }).Select(f => (UIElement)new Rectangle { Width = w, Height = 4, RadiusX = 2, RadiusY = 2, Fill = Tinta(f, Forma.Line) })]);
     }
     /// <summary>Tasti vicini uniti in una striscia. La voce senza testo è larga 40, come i tasti della finestra.</summary>
     public static Button Voce(string testo, string segno, string nome, Action go, bool attiva = true)
