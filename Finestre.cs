@@ -64,13 +64,12 @@ public sealed partial class MainWindow
     }
     static (StackPanel Campo, TextBox Testo) CampoNome(string etichetta, string valore) { var t = new TextBox { Text = valore, MaxLength = 1000, TextWrapping = TextWrapping.Wrap }; BoxLook.Apply(t.Resources); Stile.Campo(t, "campo-testo"); t.Height = double.NaN; t.MinHeight = 168; t.FontSize = 20; t.Padding = T(18, 14); /* spazio vero per scrivere (Giuseppe, 1/1/2027) */ AutomationProperties.SetName(t, etichetta); return (Col(6, Tx(etichetta, 13), t), t); }
 
-    /// <summary>La matita cambia solo il testo (Giuseppe, 1/1/2027): le date stanno nel calendario, eliminare nel cestino.</summary>
+    /// <summary>La matita di un obiettivo cambia solo il testo (Giuseppe, 1/1/2027): la data sta nel calendario, eliminare nel cestino.</summary>
     void FinestraTesto(string titolo, string etichetta, string testo, Action<string> salva)
     {
         var (campo, nome) = CampoNome(etichetta, testo); Finestra(titolo, [campo], false, () => { if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi qualcosa."; Chiudi(); if (t != testo) salva(t); return null; }, null);
     }
     void Testo(Obiettivo o) => FinestraTesto("Modifica obiettivo", "Cosa vuoi ottenere", o.Nome, t => Dati.Metti(o with { Nome = t }));
-    void Testo(Step s) => FinestraTesto("Modifica step", "Cosa devi fare", s.Nome, t => Dati.Metti(s with { Nome = t }));
 
     void NuovoObiettivo()
     {
@@ -82,11 +81,11 @@ public sealed partial class MainWindow
     }
 
     void FinestraStep(Step? s) => FinestraStep(s, s?.Obiettivo ?? Aperto?.Id ?? 0);
-    /// <summary>Uno step nuovo, oppure quando farne uno che c'è già: date, ripetizioni, obiettivo e avviso.</summary>
+    /// <summary>Uno step nuovo o da cambiare. La matita di uno step cambia tutto (Giuseppe, 2/1/2027): testo, obiettivo, date, ripetizioni e avviso.</summary>
     /// <param name="di">L'obiettivo già scelto, 0 = nessuno.</param>
     void FinestraStep(Step? s, int di)
     {
-        var (campo, nome) = CampoNome("Cosa devi fare", ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi;
+        var (campo, nome) = CampoNome("Cosa devi fare", s?.Nome ?? ""); var oggi = Dati.Oggi; var tutti = Dati.Ora.Obiettivi;
         var combo = Stile.Campo(new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch }, "tendina"); if (!double.IsNaN(combo.Height)) { combo.MinHeight = combo.Height; combo.Height = double.NaN; } combo.Padding = new(14, 6, 0, 6); combo.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><TextBlock Text=\"{Binding}\" TextWrapping=\"Wrap\" /></DataTemplate>"); combo.Items.Add("Senza obiettivo"); foreach (var o in tutti) combo.Items.Add(o.Nome); combo.SelectedIndex = Array.FindIndex(tutti, o => o.Id == di) + 1; AutomationProperties.SetName(combo, "Obiettivo");
         // un nuovo step comincia il giorno dopo l'ultimo dell'obiettivo, se è ancora da venire
         var ultimo = Dati.Di(di).Select(x => x.Al).DefaultIfEmpty(oggi).Max(); var da = s is { Datato: true } ? s.Dal : ultimo > oggi ? ultimo.AddDays(1) : oggi.AddDays(1);
@@ -108,12 +107,12 @@ public sealed partial class MainWindow
         for (int i = 0; i < 4; i++) { int m = i; voci[i] = Strip.Item(new[] { "Senza data", "Con date", "Alcuni giorni", "Ogni giorno" }[i], "", -1, false, () => Modo(m)); voci[i].Padding = T(10, 0); }
         var quando = Stile.Striscia(Strip.Of(voci), "scelta"); foreach (var v in voci) v.Padding = T(10, 0); Modo(modo);
 
-        Finestra(s is null ? "Nuovo step" : "Quando", [s is null ? campo : Tx(s.Nome, 16, Forma.Muted, wrap: true), Col(6, Tx("Obiettivo", 13), combo), Col(6, Tx("Quando", 13), quando), spazio], s is null, () =>
+        Finestra(s is null ? "Nuovo step" : "Modifica step", [campo, Col(6, Tx("Obiettivo", 13), combo), Col(6, Tx("Quando", 13), quando), spazio], s is null, () =>
         {
-            if ((s?.Nome ?? nome.Text.Trim()) is not { Length: > 0 } t) return "Scrivi cosa devi fare."; if (modo == 2 && giorni == 0) return "Scegli almeno un giorno."; Chiudi();
+            if (nome.Text.Trim() is not { Length: > 0 } t) return "Scrivi cosa devi fare."; if (modo == 2 && giorni == 0) return "Scegli almeno un giorno."; Chiudi();
             bool prima = s is not null && (s.Datato ? 1 : s.Senza ? 0 : 2) == (modo == 3 ? 2 : modo); var nato = prima && modo != 1 ? s!.Dal : oggi; // cambiando forma si riparte da oggi
             Dati.Metti(new Step(s?.Id ?? 0, combo.SelectedIndex <= 0 ? 0 : tutti[combo.SelectedIndex - 1].Id, t, modo == 1 ? dal.Giorno : nato, modo == 1 ? al.Giorno : nato, modo < 2 && s is { Giorni: 0, Fatto: true }, modo == 1 && avviso.IsOn, modo < 2 ? s?.FattoIl : null, modo == 0, modo == 3 ? 127 : modo == 2 ? giorni : 0, modo >= 2 ? s?.Volte : null)); return null;
-        }, s is null ? null : () => Dati.Togli(s));
+        }, null); // per eliminarlo c'è il cestino nella sua riga
     }
 
     async Task Dico(string titolo, string testo) { try { await new Ask { XamlRoot = _root.XamlRoot, Title = titolo, Content = new TextBlock { Text = testo, TextWrapping = TextWrapping.Wrap }, CloseButtonText = "Chiudi" }.ShowAsync(); } catch (Exception e) { App.Log("Domanda: " + e.Message); } }

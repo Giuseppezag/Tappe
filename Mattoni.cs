@@ -36,27 +36,26 @@ static class Mattoni
     public static Button Matita(string cosa, Action go) => Nominata("\uE70F", "Modifica", cosa, go);
     public static Button ConClaude(string cosa, Action go) => Nominata("\uE945", "Dividi con Claude", cosa, go);
     static Button Nominata(string segno, string nome, string cosa, Action go) { var b = Voce("", segno, nome, go); AutomationProperties.SetName(b, $"{nome} {cosa}"); return b; }
-    /// <summary>Il calendario di uno step: rimanda di tanti giorni, o sceglie quando inizia e quando finisce. «Altro» apre obiettivo, ripetizioni e avviso.</summary>
-    public static Button Calendario(Step s, Action altro)
+    /// <summary>Il calendario di uno step con la data: rimanda di tanti giorni, o sceglie quando inizia e quando finisce. Il resto sta nella matita.</summary>
+    public static Button Calendario(Step s)
     {
-        if (!s.Datato) return Nominata("\uE787", "Quando", s.Nome, altro);
         bool fine = s.Dal <= Dati.Oggi; Flyout apri = null!; void Fatto(Action go) { apri.Hide(); go(); } // chi è già iniziato di solito cambia la fine
         var mese = new Mese(d => Fatto(() => { if (fine) Dati.Metti(s with { Al = d }); else Dati.Metti(s with { Dal = d, Al = d.AddDays(s.Al.DayNumber - s.Dal.DayNumber) }); })); Button da = null!, a = null!;
         void Quale(bool f) { fine = f; Strip.Light(da, !f); Strip.Light(a, f); mese.Apri(f ? s.Al : s.Dal, f && s.Dal > Dati.Oggi ? s.Dal : Dati.Oggi); }
-        da = Strip.Item("Inizio", "", -1, !fine, () => Quale(false)); a = Strip.Item("Fine", "", -1, fine, () => Quale(true)); var piu = Tasto("Obiettivo, ripetizioni, avviso", "StudioButtonStyle", () => Fatto(altro)); piu.HorizontalAlignment = HorizontalAlignment.Stretch;
-        apri = Foglio(n => Fatto(() => Dati.Rimanda(s, n)), Stile.Striscia(Strip.Of([da, a]), "scelta"), mese, piu);
+        da = Strip.Item("Inizio", "", -1, !fine, () => Quale(false)); a = Strip.Item("Fine", "", -1, fine, () => Quale(true));
+        apri = Foglio(n => Fatto(() => Dati.Rimanda(s, n)), Stile.Striscia(Strip.Of([da, a]), "scelta"), mese);
         Button b = null!; b = Nominata("\uE787", "Rimanda o cambia le date", s.Nome, () => { Quale(s.Dal <= Dati.Oggi); apri.ShowAt(b); }); return b;
     }
     /// <summary>Il calendario di un obiettivo: la data entro cui finirlo.</summary>
     public static Button Calendario(Obiettivo o)
     {
-        Flyout apri = null!; void Al(DateOnly d) { apri.Hide(); Dati.Metti(o with { Fine = d }); } var mese = new Mese(Al); apri = Foglio(n => Al((o.Fine > Dati.Oggi ? o.Fine : Dati.Oggi).AddDays(n)), St("DA FINIRE ENTRO", "SectionLabelStyle"), mese, null);
+        Flyout apri = null!; void Al(DateOnly d) { apri.Hide(); Dati.Metti(o with { Fine = d }); } var mese = new Mese(Al); apri = Foglio(n => Al((o.Fine > Dati.Oggi ? o.Fine : Dati.Oggi).AddDays(n)), St("DA FINIRE ENTRO", "SectionLabelStyle"), mese);
         Button b = null!; b = Nominata("\uE787", "Cambia la data", o.Nome, () => { mese.Apri(o.Fine, Dati.Oggi); apri.ShowAt(b); }); return b;
     }
-    static Flyout Foglio(Action<int> rimanda, FrameworkElement sopra, Mese mese, FrameworkElement? sotto)
+    static Flyout Foglio(Action<int> rimanda, FrameworkElement sopra, Mese mese)
     {
         var giorni = Uniti(new[] { 2, 3, 5, 7, 14, 30 }.Select(n => Voce(n.ToString(), "", $"Rimanda di {n} giorni", () => rimanda(n)).At(b => { b.Width = 40; b.Padding = T(0); ToolTipService.SetToolTip(b, $"Rimanda di {n} giorni"); }))); sopra.Margin = new(0, 8, 0, 0);
-        var tutto = Col(10, St("RIMANDA DI QUESTI GIORNI", "SectionLabelStyle"), giorni, sopra, mese); if (sotto is not null) tutto.Children.Add(sotto); var f = BoxLook.Sheet(tutto, 7 * 36, FlyoutPlacementMode.BottomEdgeAlignedRight, 14); ((ScrollViewer)f.Content).MaxHeight = 600; return f;
+        var tutto = Col(10, St("RIMANDA DI QUESTI GIORNI", "SectionLabelStyle"), giorni, sopra, mese); var f = BoxLook.Sheet(tutto, 7 * 36, FlyoutPlacementMode.BottomEdgeAlignedRight, 14); ((ScrollViewer)f.Content).MaxHeight = 600; return f;
     }
     /// <summary>Il cestino. Il primo clic non elimina: al posto dell'icona compare la conferma.</summary>
     public static Button Cestino(string cosa, string conferma, Action go)
@@ -69,12 +68,8 @@ static class Mattoni
     }
     public static Strip Uniti(IEnumerable<UIElement> voci) => Stile.Striscia(Strip.Of(voci), "tasti-vicini");
     public static Button Tasto(string testo, string stile, Action go) { var b = K(testo, stile); b.Click += (_, _) => go(); return b; }
-    /// <summary>Il nome di uno step, che si clicca per modificarlo. I nomi non si tagliano mai: se sono lunghi vanno a capo (Giuseppe, 1/1/2027).</summary>
-    public static Button Nome(string testo, double size, int peso, Brush c, Action go)
-    {
-        var b = new Button { Style = S("FlatButtonStyle"), Content = new TextBlock { Text = testo, FontSize = size, FontWeight = W(peso), TextWrapping = TextWrapping.Wrap }, Foreground = c, Background = Forma.Transparent, BorderThickness = T(0), MinWidth = 0, MinHeight = 34, Padding = T(8, 6), Margin = new(-8, 0, 0, 0), CornerRadius = new(9), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(b, "Modifica " + testo); ToolTipService.SetToolTip(b, testo); b.Click += (_, _) => go(); return b;
-    }
+    /// <summary>Il nome di uno step. Non si clicca: il testo si cambia con la matita (Giuseppe, 2/1/2027). Non si taglia mai, va a capo.</summary>
+    public static TextBlock Nome(string testo, double size, int peso, Brush c) => Tx(testo, size, c, peso, wrap: true).At(t => t.VerticalAlignment = VerticalAlignment.Center);
     public static StackPanel Numero(string sopra, string valore, bool puntini, UIElement sotto) => Col(4, St(sopra, "SectionLabelStyle"), St(valore, puntini ? "DotNumeralStyle" : "BigNumberStyle").At(t => { t.FontSize = 32; t.LineHeight = 34; }), sotto);
     public static ToggleSwitch Interruttore(string nome, bool acceso, Action<bool> go) { var t = new ToggleSwitch { Header = nome, OnContent = "", OffContent = "", IsOn = acceso, VerticalAlignment = VerticalAlignment.Center }; t.Toggled += (_, _) => go(t.IsOn); return t; }
     public static Grid Colonne(double[] w, double gap, params FrameworkElement[] x) { var g = new Grid { ColumnSpacing = gap }; for (int i = 0; i < x.Length; i++) { g.ColumnDefinitions.Add(new() { Width = w[i] < 0 ? new(1, GridUnitType.Star) : w[i] == 0 ? GridLength.Auto : new(w[i]) }); Grid.SetColumn(x[i], i); g.Children.Add(x[i]); } return g; }
@@ -132,19 +127,21 @@ sealed class Blocco : ContentControl
 /// <summary>Gli step di un obiettivo: a sinistra cerchio, nome e giorni, a destra i blocchi nel tempo con la linea di oggi.</summary>
 sealed class Linea : Grid
 {
-    const double Nomi = 340, Alta = 48, Testa = 28;
+    const double Nomi = 400, Alta = 48, Testa = 28;
     sealed record Riga(int Id, Canvas Pista, Blocco Blocco, TextBlock Quando);
     readonly List<Riga> _righe = []; readonly Canvas _fondo = new() { IsHitTestVisible = false }, _date = new(); readonly DateOnly _da; readonly bool _mesi; Step[]? _prova;
     int Giorni => _mesi ? 182 : 56; double Largo => Math.Max(0, ActualWidth - Nomi); double Px => Largo / Giorni;
 
-    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> testo, Action<Step> apri, Action<int> fuoco)
+    public Linea(Step[] step, DateOnly da, bool mesi, Action<Step> apri, Action<int> fuoco)
     {
         _da = da; _mesi = mesi; ColumnDefinitions.Add(new() { Width = new(Nomi) }); ColumnDefinitions.Add(new()); RowDefinitions.Add(new() { Height = new(Testa) });
         SetColumn(_date, 1); Children.Add(_date); SetColumn(_fondo, 1); SetRow(_fondo, 1); if (step.Length > 0) SetRowSpan(_fondo, step.Length); Children.Add(_fondo);
         for (int i = 0; i < step.Length; i++)
         {
-            var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = Alta }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
-            var quando = Mono(Dati.Dal_Al(s), 12); var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text, () => testo(s)), quando); nome.Padding = new(0, 4, 16, 4); SetRow(nome, i + 1); Children.Add(nome);
+            var s = step[i]; RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = 60 }); var linea = new Border { BorderBrush = Forma.Line, BorderThickness = new(0, 1, 0, 0), IsHitTestVisible = false }; SetRow(linea, i + 1); SetColumnSpan(linea, 2); Children.Add(linea);
+            var quando = Mono(Dati.Dal_Al(s), 12); quando.HorizontalAlignment = HorizontalAlignment.Left;
+            var chi = Col(2, Mattoni.Nome(s.Nome, 14, 400, s.Fatto ? Forma.Muted : Forma.Text), quando); chi.VerticalAlignment = VerticalAlignment.Center; // gli stessi tasti delle altre righe
+            var nome = Mattoni.Colonne([34, -1, 0], 6, Mattoni.Spunta(s), chi, Mattoni.Uniti([Mattoni.Calendario(s), Mattoni.Matita(s.Nome, () => apri(s)), Mattoni.Cestino(s.Nome, "Elimina", () => Dati.Togli(s))])); nome.Padding = new(0, 8, 16, 8); SetRow(nome, i + 1); Children.Add(nome);
             var b = new Blocco { Giorno = () => Px }; Canvas.SetTop(b, 8); AutomationProperties.SetName(b, $"{s.Nome}, {Dati.Dal_Al(s)}. Frecce per spostarlo"); ToolTipService.SetToolTip(b, s.Nome); int id = s.Id;
             b.Prova = (p, n) => { _prova = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo); Metti(); }; b.Annulla = () => { _prova = null; Metti(); }; b.Apri = () => apri(s);
             b.Lascia = (p, n) => { _prova = null; fuoco(id); Dati.Cambia(Dati.Ora with { Step = Dati.Muovi(Dati.Ora.Step, id, p, n, Dati.Scelte.Dopo) }); };

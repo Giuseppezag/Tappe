@@ -51,3 +51,6 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 
 ## Dalla 1.1.7
 - Segue i colori scelti pezzo per pezzo in Forma (`pezzi`): tasti con un significato, schede (fondo, scritta, cerchio, barre, cornice), voci di lato, scelta fra poche voci, tasti affiancati, e fondo e bordo dei riquadri (`Stile.Pezzo`).
+
+## Dalla 1.1.10
+- Il nome di uno step non si clicca piu', da nessuna parte. La matita di uno step cambia tutto (testo, obiettivo, date, ripetizioni, avviso): vale piu' di quanto scritto per la 1.1.5. Il calendario c'e' solo dove c'e' gia' una data, per rimandare. Anche le righe della linea del tempo hanno calendario, matita e cestino.
