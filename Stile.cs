@@ -112,24 +112,29 @@ static class Stile
     static Brush Anello(Color c) => Viva(c) ? new SolidColorBrush(Color.FromArgb(255, (byte)(c.R * .64), (byte)(c.G * .64), (byte)(c.B * .64))) : B("StudioPickEdgeBrush");
     static void Icone(DependencyObject o, Brush c) { if (o is FontIcon i) { i.Foreground = c; return; } for (int n = VisualTreeHelper.GetChildrenCount(o), k = 0; k < n; k++) Icone(VisualTreeHelper.GetChild(o, k), c); }
     /// <summary>I colori di un tasto o di una voce, pezzo per pezzo. Restituisce la scritta, se cambia.</summary>
-    static Brush? Dipingi(Button b, string id, string pezzo, bool anello, bool fondo = true)
+    static Brush? Dipingi(Button b, string id, string pezzo, bool anello, bool fondo = true, bool icone = true)
     {
         Brush? su = Pezzo(id, pezzo, "scritta"); if (fondo && Pezzo(id, pezzo, "fondo") is { } f) { b.Background = f; if (anello) b.BorderBrush = Anello(f.Color); su ??= Scura(f.Color); foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources["ButtonBackground" + q] = f; }
         if (fondo && Pezzo(id, pezzo, "bordo") is { } e) b.BorderBrush = e; if (su is not null) { b.Foreground = su; foreach (var q in new[] { "PointerOver", "Pressed" }) b.Resources["ButtonForeground" + q] = su; }
-        if (Pezzo(id, pezzo, "icona") is { } i) { if (b.IsLoaded) Icone(b, i); else b.Loaded += (_, _) => Icone(b, i); } return su;
+        if (icone && Pezzo(id, pezzo, "icona") is { } i) { if (b.IsLoaded) Icone(b, i); else b.Loaded += (_, _) => Icone(b, i); } return su;
     }
     /// <summary>La cornice di una striscia.</summary>
     public static Strip Cornice(Strip s, string id) { s.Background = Pezzo(id, "Cornice", "fondo") ?? B("StudioPickBoxBrush"); s.BorderBrush = Pezzo(id, "Cornice", "bordo") ?? B("StudioPickEdgeBrush"); return s; }
     /// <summary>Una voce di lato, accesa o spenta.</summary>
     public static Button Voce(Button b, string id, bool accesa) { Dipingi(b, id, accesa ? "Accesa" : "Spente", false); return b; }
-    /// <summary>I colori di una scheda con avanzamento che non cambiano da un momento all'altro: le due barre e i tre cerchi.</summary>
-    public static void SchedaNata(Microsoft.UI.Xaml.Shapes.Rectangle vuota, Microsoft.UI.Xaml.Shapes.Rectangle piena, IEnumerable<(string Stato, Grid Cerchio)> cerchi)
+    /// <summary>I colori di una scheda con avanzamento che non cambiano da un momento all'altro: le due barre.</summary>
+    public static void SchedaNata(Microsoft.UI.Xaml.Shapes.Rectangle vuota, Microsoft.UI.Xaml.Shapes.Rectangle piena)
     {
         if (Pezzo("schede", "Barra vuota", "fondo") is { } v) { vuota.Fill = v; vuota.Opacity = 1; } if (Pezzo("schede", "Barra piena", "fondo") is { } p) piena.Fill = p;
-        foreach (var (stato, g) in cerchi) { if (Pezzo("schede", stato, "pallino") is { } c) foreach (var e in g.Children.OfType<Microsoft.UI.Xaml.Shapes.Ellipse>()) { e.Stroke = c; if (stato == "Fatto") e.Fill = c; } if (Pezzo("schede", stato, "icona") is { } i) foreach (var x in g.Children.OfType<FontIcon>()) x.Foreground = i; }
     }
+    sealed record Nati(Brush Giro, Brush Dentro);
     /// <summary>Fondo e scritta di una scheda secondo a che punto è. Va chiamata dopo Strip.Stage, che rimette i suoi.</summary>
-    public static void Scheda(Button b, string stato, bool aperta, params TextBlock[] scritte) { var su = Dipingi(b, "schede", stato, true, aperta); foreach (var t in scritte) if (su is null) t.ClearValue(TextBlock.ForegroundProperty); else t.Foreground = su; }
+    public static void Scheda(Button b, string stato, bool aperta, Grid cerchio, params TextBlock[] scritte)
+    {
+        var q = aperta ? stato + " selezionata" : stato; var su = Dipingi(b, "schede", q, true, aperta, false); // la scheda selezionata ha colori suoi
+        foreach (var e in cerchio.Children.OfType<Microsoft.UI.Xaml.Shapes.Ellipse>()) { if (e.Tag is not Nati n) e.Tag = n = new(e.Stroke, e.Fill); var p = Pezzo("schede", q, "pallino"); e.Stroke = p ?? n.Giro; e.Fill = p is not null && stato == "Fatto" ? p : n.Dentro; }
+        foreach (var x in cerchio.Children.OfType<FontIcon>()) { if (x.Tag is not Brush nato) x.Tag = nato = x.Foreground; x.Foreground = Pezzo("schede", q, "icona") ?? nato; }
+        foreach (var t in scritte) if (su is null) t.ClearValue(TextBlock.ForegroundProperty); else t.Foreground = su; }
 
     // ───────── Come si mette ─────────
 

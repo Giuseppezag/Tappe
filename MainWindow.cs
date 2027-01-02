@@ -116,7 +116,7 @@ public sealed partial class MainWindow : Window
         {
             var (b, cerchi, testo, barra) = _schede[i]; var (fatti, tutti) = conti[i]; bool aperta = (Vista)i == Scheda, fatto = tutti > 0 && fatti == tutti, corso = fatti > 0 && !fatto;
             var f = fatto ? Fase.Fatto : corso ? Fase.Corso : Fase.Fare; foreach (var (fase, c) in cerchi) c.Visibility = fase == f ? Visibility.Visible : Visibility.Collapsed;
-            testo.FontWeight = W(aperta ? 600 : 400); barra.Width = tutti == 0 ? 0 : Largo * fatti / tutti; Strip.Stage(b, aperta, corso, fatto); Stile.Scheda(b, Detto(f), aperta, [.. ((Panel)((Grid)b.Content).Children[0]).Children.OfType<TextBlock>()]);
+            testo.FontWeight = W(aperta ? 600 : 400); barra.Width = tutti == 0 ? 0 : Largo * fatti / tutti; Strip.Stage(b, aperta, corso, fatto); Stile.Scheda(b, Detto(f), aperta, cerchi[f], [.. ((Panel)((Grid)b.Content).Children[0]).Children.OfType<TextBlock>()]);
             var conto = tutti == 0 ? vuote[i] : $"{fatti} su {tutti}"; AutomationProperties.SetName(b, $"{NomeScheda((Vista)i)}, {conto}"); ToolTipService.SetToolTip(b, Dati.Maiuscola(conto));
         }
     }
@@ -130,7 +130,7 @@ public sealed partial class MainWindow : Window
         {
             var v = (Vista)i; var cerchi = new[] { Fase.Fare, Fase.Corso, Fase.Fatto }.ToDictionary(f => f, Mattoni.Cerchio); var cerchio = new Grid(); foreach (var c in cerchi.Values) cerchio.Children.Add(c);
             var nome = new TextBlock { Text = NomeScheda(v), FontSize = Stile.Mis("schede", "testo", 14) }; var verde = new Rectangle { RadiusX = 1, RadiusY = 1, Width = 0, HorizontalAlignment = HorizontalAlignment.Left, Fill = Forma.Green };
-            var grigia = new Rectangle { RadiusX = 1, RadiusY = 1, Fill = B("StudioPickLineBrush"), Opacity = .6 }; var barra = new Grid { Height = Stile.Mis("schede", "Barra|alto", 2), Width = Largo, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Children = { grigia, verde } }; Stile.SchedaNata(grigia, verde, cerchi.Select(x => (Detto(x.Key), x.Value)));
+            var grigia = new Rectangle { RadiusX = 1, RadiusY = 1, Fill = B("StudioPickLineBrush"), Opacity = .6 }; var barra = new Grid { Height = Stile.Mis("schede", "Barra|alto", 2), Width = Largo, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 5), Children = { grigia, verde } }; Stile.SchedaNata(grigia, verde);
             var g = new Grid { Width = Largo, Height = Alta, Children = { Row(8, new TextBlock { Text = $"0{i + 1}", FontFamily = Forma.Mono, FontSize = 12, Opacity = .6 }, cerchio, nome), barra } };
             var b = Strip.Item("", "", -1, false, () => Vai(v)); b.Content = g; b.Height = Alta; b.Padding = T(Stile.Mis("schede", "lati", 12), 0); b.FontSize = 14; _tabs.Children.Add(b); _schede[i] = (b, cerchi, nome, verde);
         }
