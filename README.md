@@ -69,3 +69,6 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 ## Dalla 1.1.14
 - Voci di lato: fatti su tutti («5/13») e trattini sotto il nome appena l'obiettivo e' cominciato (`Mattoni.TrattiniLarghi`). Basta uno step fatto e l'obiettivo e' in corso, anche nel Calendario (`StatoDi`).
 - Niente piu' divisione «Senza un prossimo step»: un elenco solo, con quelli fermi in fondo.
+
+## Dalla 1.1.15
+- Pagina dell'obiettivo: giorni che restano e scadenza in grande, in fondo a destra (la scadenza per ultima). Rossa se e' passata e manca qualche step. Tolta «Da finire entro» sotto il titolo.

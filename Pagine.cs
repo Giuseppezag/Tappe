@@ -30,10 +30,13 @@ public sealed partial class MainWindow
     FrameworkElement PaginaObiettivo(Obiettivo o)
     {
         var step = Dati.Di(o.Id); var tutti = Dati.Suoi(o.Id); int restano = o.Fine.DayNumber - Dati.Oggi.DayNumber; bool mesi = Dati.Scelte.Mesi;
-        var testa = Sides(Col(4, Titolo(o.Nome).At(t => t.TextWrapping = TextWrapping.Wrap), Tx("Da finire entro " + Dati.Entro(o.Fine), 14, Forma.Muted)),
+        var testa = Sides(Titolo(o.Nome).At(t => t.TextWrapping = TextWrapping.Wrap),
             Row(12, Mattoni.Uniti([Mattoni.Voce("", "\uE7A7", "Indietro", Dati.Torna, Dati.Indietro), Mattoni.Voce("", "\uE7A6", "Avanti", Dati.Rifai, Dati.Avanti)]), Mattoni.Uniti([Mattoni.ConClaude(o.Nome, () => Dividi(o)), Mattoni.Calendario(o), Mattoni.Matita(o.Nome, () => Testo(o)), Mattoni.Cestino(o.Nome, Conferma(o), () => Dati.Togli(o))]), Mattoni.Tasto("Aggiungi step", "StudioAccentButtonStyle", () => FinestraStep(null))));
-        var numeri = Row(40, Mattoni.Numero("STEP FATTI", $"{tutti.Count(s => s.Fatto)}/{tutti.Length}", true, new Grid { Height = 16, Children = { Mattoni.Trattini(tutti, 480).At(t => t.VerticalAlignment = VerticalAlignment.Center) } }),
-            Mattoni.Numero("GIORNI CHE RESTANO", Math.Max(0, restano).ToString(), false, Mu(restano < 0 ? "la data è passata" : step.Any(s => s.Al > o.Fine) ? "uno step finisce dopo la data" : tutti.Length == 0 ? "ancora nessuno step" : "gli step ci stanno tutti")));
+        // la scadenza sta in fondo a destra, in grande, con i giorni che restano (Giuseppe, 2/1/2027)
+        static StackPanel Destra(StackPanel n) { foreach (var x in n.Children.OfType<FrameworkElement>()) x.HorizontalAlignment = HorizontalAlignment.Right; return n; }
+        var scade = Destra(Mattoni.Numero("SCADENZA", $"{Dati.Breve(o.Fine)} {o.Fine.Year}", false, Mu(Dati.ConGiorno(o.Fine).Split(' ')[0].ToLower()))); if (restano < 0 && tutti.Any(s => !s.Fatto)) ((TextBlock)scade.Children[1]).Foreground = Forma.Red;
+        var numeri = Sides(Mattoni.Numero("STEP FATTI", $"{tutti.Count(s => s.Fatto)}/{tutti.Length}", true, new Grid { Height = 16, Children = { Mattoni.Trattini(tutti, 360).At(t => t.VerticalAlignment = VerticalAlignment.Center) } }),
+            Row(40, Destra(Mattoni.Numero("GIORNI CHE RESTANO", Math.Max(0, restano).ToString(), false, Mu(restano < 0 ? "la data è passata" : step.Any(s => s.Al > o.Fine) ? "uno step finisce dopo la data" : tutti.Length == 0 ? "ancora nessuno step" : "gli step ci stanno tutti"))), scade));
         foreach (var x in numeri.Children.OfType<FrameworkElement>()) x.VerticalAlignment = VerticalAlignment.Top;
 
         void Scala(bool m) { if (m == mesi) return; Dati.Imposta(Dati.Scelte with { Mesi = m }, false); Inizio(); Ridisegna(); } void Scorri(int n) { _da = mesi ? _da.AddMonths(n) : _da.AddDays(7 * n); Ridisegna(); }
