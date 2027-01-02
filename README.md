@@ -72,3 +72,7 @@ Per provarla su Linux: `dotnet build`, Xvfb, e `TAPPE_OGGI=2026-12-31` per fissa
 
 ## Dalla 1.1.15
 - Pagina dell'obiettivo: giorni che restano e scadenza in grande, in fondo a destra (la scadenza per ultima). Rossa se e' passata e manca qualche step. Tolta «Da finire entro» sotto il titolo.
+
+## Dalla 1.1.16
+- Voci di lato in ordine di scadenza, la piu' vicina in alto; gli obiettivi finiti in fondo.
+- Divisore tra giorni che restano e scadenza.
